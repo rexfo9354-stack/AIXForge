@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "required": ["prompt", "ref_images"],
+  "additionalProperties": false,
+  "properties": {
+    "prompt": {"type": "string", "minLength": 1},
+    "ref_images": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1,
+      "maxItems": 8,
+      "description": "参考图文件名数组（ComfyUI input 目录），按提示词中 <Subject N> 的顺序排列：第 1 张对应 Subject 1，依此类推"
+    },
+    "width": {"type": "integer", "minimum": 256, "maximum": 2048, "default": 480},
+    "height": {"type": "integer", "minimum": 256, "maximum": 2048, "default": 864},
+    "duration": {"type": "number", "minimum": 1, "maximum": 12, "default": 8},
+    "ref_image_size": {"type": "string", "enum": ["match", "max"], "default": "match"},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295, "default": 42},
+    "steps": {"type": "integer", "minimum": 1, "maximum": 50, "default": 8},
+    "lora_strength": {"type": "number", "minimum": 0, "maximum": 2, "default": 0.75}
+  },
+  "examples": [
+    {
+      "prompt": "电影感真人实拍，新娘<Subject 1>与新郎<Subject 2>在婚宴主桌，镜头缓慢推进",
+      "ref_images": ["bride.png", "groom.png", "table.png"],
+      "width": 480,
+      "height": 864,
+      "duration": 8,
+      "steps": 8
+    }
+  ],
+  "x-comfyui": {
+    "mapping": {
+      "prompt": {"node": "133", "input": "prompt"},
+      "width": {"node": "133", "input": "width"},
+      "height": {"node": "133", "input": "height"},
+      "duration": {"node": "135", "input": "value"},
+      "ref_image_size": {"node": "133", "input": "ref_image_size"},
+      "seed": {"node": "131", "input": "noise_seed"},
+      "steps": {"node": "126", "input": "steps"},
+      "lora_strength": {"node": "142", "input": "strength_model"}
+    },
+    "multi_image": {
+      "param": "ref_images",
+      "batch_node": "133",
+      "input_prefix": "ref_images.ref_image_",
+      "first_node": "114",
+      "load_node": {"class_type": "LoadImage", "input": "image"}
+    },
+    "outputs": {"node": "92"},
+    "limits": {"max_width": 2048, "max_height": 2048, "formats": ["MP4"]},
+    "dependencies": {
+      "models": [
+        "MiniMax\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "MiniMax\\minimax_h3_video_vae_fp16.safetensors",
+        "MiniMax\\minimax_h3_audio_vae_fp32.safetensors",
+        "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+      ],
+      "custom_nodes": []
+    }
+  }
+}

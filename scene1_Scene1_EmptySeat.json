@@ -1,0 +1,48 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "wedding_scene.png"
+    }
+  },
+  "2": {
+    "class_type": "KlingOmniProImageToVideoNode",
+    "inputs": {
+      "model_name": "kling-v3-omni",
+      "prompt": "A cinematic luxury wedding banquet scene. Chinese groom in dark navy blue suit with wine red tie and red rose boutonniere sits at main table. Beautiful Chinese bride in elaborate red Chinese wedding dress with golden floral crown stands slightly behind him. Next to them is an empty golden Chiavari banquet chair with white rose bouquet draped over backrest and phone stand in front. Red tablecloth on main table. Warm chandelier lighting hanging above. Blurred guests in formal attire at background tables. Medium shot, camera slowly pushes in toward the empty chair, ending focused on white roses. Shallow depth of field. Elegant emotional atmosphere. No text, no phone screen content, no watermarks.",
+      "aspect_ratio": "16:9",
+      "duration": 10,
+      "reference_images": [
+        "1",
+        0
+      ],
+      "resolution": "1080p",
+      "storyboards": {
+        "key": "disabled",
+        "inputs": {}
+      },
+      "generate_audio": false,
+      "seed": 12345
+    }
+  },
+  "3": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ],
+      "filename_prefix": "Scene1_EmptySeat",
+      "format": {
+        "key": "mp4",
+        "inputs": {}
+      },
+      "codec": {
+        "key": "h264",
+        "inputs": {
+          "preset": "medium"
+        }
+      }
+    }
+  }
+}

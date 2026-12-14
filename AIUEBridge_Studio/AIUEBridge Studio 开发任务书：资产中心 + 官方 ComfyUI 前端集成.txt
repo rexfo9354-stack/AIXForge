@@ -1,0 +1,424 @@
+# AIUEBridge Studio 开发任务书：资产中心 + 官方 ComfyUI 前端集成
+
+## 一、项目背景
+
+当前项目 AIUEBridge 是一个 Windows 单工作站 AI 游戏内容生产平台。
+
+现有系统：
+
+- FastAPI：`127.0.0.1:8080`
+- UE 5.3.2 Editor 插件：`127.0.0.1:18765`
+- ComfyUI：`127.0.0.1:8188`
+- Ollama：`127.0.0.1:11434`
+- ComfyUI Python 环境：Python 3.11.11
+- FastAPI Python 环境：Python 3.12
+- 数据库：SQLite
+- GPU：RTX 4070 Ti SUPER 16GB
+
+现有能力包括：
+
+- Agent 生成结构化生产计划。
+- FastAPI 负责计划校验、任务排队和执行。
+- ComfyUI 负责图片与贴图生成。
+- 资产登记、文件校验、SHA-256 和版本记录。
+- UE 插件负责资产导入、材质创建、场景操作和截图。
+- 已有多个 ComfyUI workflow 配方。
+- 已有任务从生成到 UE 导入的闭环。
+
+## 二、总体目标
+
+建设 AIUEBridge Studio，增加：
+
+1. 可视化资产管理。
+2. Texture Set 管理。
+3. PBR 材质预览。
+4. 官方 ComfyUI Frontend 节点编辑器集成。
+5. 工作流草稿、校验、测试和发布版本管理。
+
+必须采用方案 A：
+
+**直接集成 ComfyUI 官方前端，不自研节点画布，不 Fork 官方前端。**
+
+官方仓库：
+
+https://github.com/Comfy-Org/ComfyUI_frontend
+
+## 三、架构约束
+
+1. 保留现有 FastAPI，不重写后端。
+2. 保留现有 ComfyUI，不额外部署第二套实例。
+3. 保留现有 UE 插件和现有任务闭环。
+4. 不引入微服务、Kubernetes、Redis 集群或分布式 GPU 调度。
+5. Agent 只生成结构化计划，不直接执行系统操作。
+6. FastAPI 是正式生产任务的唯一编排入口。
+7. ComfyUI 是底层节点执行引擎。
+8. UE 插件继续负责 UObject 和 Editor 操作。
+9. 不允许绕过现有 GPU 互斥和任务排队机制。
+10. 不允许默认开放 ComfyUI 到局域网或公网。
+
+## 四、第一步：仓库审查
+
+开始编码前，先检查：
+
+- 当前项目目录结构。
+- FastAPI 路由组织。
+- 数据库模型与迁移方式。
+- 现有资产管理实现。
+- 现有 ComfyUI Adapter。
+- 现有 workflow 注册机制。
+- 现有任务状态机。
+- 现有 UE 插件接口。
+- 当前前端框架、路由和 UI 组件库。
+- ComfyUI 启动脚本和配置。
+
+输出 `docs/STUDIO_IMPLEMENTATION_AUDIT.md`。
+
+审查报告必须说明：
+
+1. 哪些现有模块可以复用。
+2. 哪些功能已经存在。
+3. 哪些功能需要扩展。
+4. 哪些新文件需要增加。
+5. 是否存在数据库迁移风险。
+6. 官方 ComfyUI 前端如何接入当前环境。
+
+不要因为本任务而重构已有模块。
+
+## 五、第二步：资产中心
+
+增加资产浏览和资产详情。
+
+页面：
+
+- `/studio/assets`
+- `/studio/assets/:id`
+- `/studio/texture-sets/:id`
+
+资产浏览器功能：
+
+- 项目筛选。
+- 资产类型筛选。
+- 标签筛选。
+- 搜索。
+- 网格和列表切换。
+- 缩略图展示。
+- 分页。
+- 版本状态显示。
+
+资产详情页 Tab：
+
+- Preview
+- Versions
+- Generation
+- UE Integration
+- History
+
+优先复用现有资产登记和文件管理代码。
+
+建议的数据模型：
+
+- `aiue_assets`
+- `aiue_asset_versions`
+- `aiue_asset_files`
+- `aiue_asset_tags`
+- `aiue_asset_relations`
+- `aiue_asset_provenance`
+- `aiue_asset_ue_bindings`
+
+如果现有表已经实现相同能力，应扩展现有表，不要重复创建。
+
+资产来源记录应支持：
+
+- Prompt
+- Seed
+- Model
+- Workflow ID
+- Workflow Version ID
+- Task ID
+- SHA-256
+- 文件格式
+- 分辨率
+- 生成时间
+- UE 资产路径
+
+## 六、第三步：Texture Set
+
+Texture Set 用于组织一套 PBR 贴图。
+
+支持通道：
+
+- BaseColor
+- Normal
+- Roughness
+- Metallic
+- AO
+- Height
+- Opacity
+- Emissive
+
+每个 Texture Set 应记录：
+
+- 名称
+- 所属项目
+- 分辨率
+- 纹理格式
+- UV Tiling
+- 各通道关联的 Asset Version
+- 来源 Workflow Version
+- 来源 Task
+- 创建时间
+
+提供完整性检查：
+
+- 必需通道是否缺失。
+- 贴图分辨率是否一致。
+- 文件是否存在。
+- 文件是否可解码。
+- SHA-256 是否匹配。
+- Normal 是否为有效法线贴图。
+
+不要将 Texture Set 和普通资产混为一个对象。
+
+## 七、第四步：PBR Preview
+
+使用 Three.js 和 WebGL。
+
+采用 MeshStandardMaterial。
+
+预览模型：
+
+- Sphere
+- Plane
+- Cube
+- Cylinder
+
+支持：
+
+- BaseColor
+- Normal
+- Roughness
+- Metallic
+- AO
+- Height
+
+功能：
+
+- 单通道查看。
+- 组合材质查看。
+- UV Tiling。
+- Normal Strength。
+- Roughness 调整。
+- Metallic 调整。
+- Height Scale。
+- 模型旋转。
+- 灯光预设。
+- 背景设置。
+- 低质量预览模式。
+- 暂停实时渲染。
+
+色彩空间：
+
+- BaseColor 使用 sRGB。
+- Normal、Roughness、Metallic、AO 等数据贴图使用 NoColorSpace 或当前 Three.js 对应的非颜色数据空间。
+- 处理 UE 法线方向差异。
+- 不要把数据贴图误当作 sRGB 颜色贴图。
+
+PBR Preview 不应阻塞 ComfyUI 的 GPU 生成任务。提供暂停、降分辨率和停止渲染选项。
+
+## 八、第五步：官方 ComfyUI 前端集成
+
+必须直接使用官方 ComfyUI Frontend。
+
+不要：
+
+- 自研节点编辑画布。
+- Fork 官方前端。
+- 复制一套 ComfyUI。
+- 在 Studio 中实现第二套节点执行引擎。
+
+接入方式：
+
+1. 使用现有 ComfyUI 实例。
+2. 固定官方前端版本。
+3. Studio Workflow Editor 页面内嵌官方前端。
+4. 通过受控反向代理访问 ComfyUI。
+5. 正确支持 HTTP、上传请求和 WebSocket。
+6. 不直接向用户暴露未经保护的 ComfyUI 服务地址。
+7. 先验证前端资源路径、API 路径、WebSocket 和文件上传，再实现正式嵌入。
+
+代理应覆盖：
+
+- 静态资源。
+- `/ws`。
+- `/api` 和 ComfyUI 所需的原生 API 路径。
+- 图片和文件上传。
+- 图片预览。
+- 节点信息查询。
+- 工作流读取和保存。
+
+不要假定官方前端天然支持任意 URL 子路径。
+
+建议使用独立的 ComfyUI 代理 Host，或经验证可工作的本机反向代理配置。
+
+代理必须校验 Studio 登录状态和权限。不能只依赖 iframe 隔离。
+
+ComfyUI 只允许本机或受控代理访问。
+
+## 九、第六步：Workflow Center
+
+页面：
+
+- `/studio/workflows`
+- `/studio/workflows/:id/editor`
+
+管理功能：
+
+- 工作流列表。
+- 创建工作流。
+- 编辑工作流。
+- 保存草稿。
+- 参数 Schema。
+- 校验。
+- 测试。
+- 发布。
+- 版本历史。
+- 依赖信息。
+- 项目权限。
+
+建议的数据模型：
+
+- `aiue_workflows`
+- `aiue_workflow_versions`
+- `aiue_workflow_files`
+- `aiue_workflow_dependencies`
+- `aiue_workflow_permissions`
+- `aiue_workflow_reviews`
+
+工作流版本至少保存：
+
+- 原始 ComfyUI workflow JSON。
+- API Prompt JSON。
+- 输入参数 Schema。
+- ComfyUI 版本。
+- 官方前端版本。
+- 自定义节点清单。
+- 自定义节点版本。
+- 模型引用。
+- 校验结果。
+- 发布人。
+- 发布时间。
+- 文件 SHA-256。
+
+状态：
+
+`DRAFT → VALIDATING → TESTED → PUBLISHED → DEPRECATED`
+
+已发布版本必须不可变。
+
+修改已发布工作流时，必须创建新的草稿和新版本。
+
+## 十、第七步：FastAPI 接口
+
+新增或扩展：
+
+- `GET /api/v1/workflows`
+- `POST /api/v1/workflows`
+- `GET /api/v1/workflows/{id}`
+- `POST /api/v1/workflows/{id}/draft`
+- `POST /api/v1/workflows/{id}/validate`
+- `POST /api/v1/workflows/{id}/test`
+- `POST /api/v1/workflows/{id}/publish`
+- `GET /api/v1/workflows/{id}/versions`
+- `GET /api/v1/workflow-versions/{version_id}`
+- `POST /api/v1/workflow-versions/{version_id}/run`
+
+接口命名可根据现有项目风格调整，但不能破坏现有 API。
+
+正式生产必须引用已发布的 Workflow Version ID。
+
+FastAPI 负责：
+
+- 权限校验。
+- 参数校验。
+- Workflow Version 读取。
+- API Prompt 转换。
+- 任务排队。
+- GPU 互斥。
+- ComfyUI Adapter 调用。
+- 结果登记。
+- 任务报告。
+- 审计日志。
+
+## 十一、实施顺序
+
+第一批：
+
+1. 仓库审查。
+2. 资产浏览器。
+3. 资产详情。
+4. Texture Set。
+5. PBR Preview。
+6. 与现有任务结果关联。
+7. 与现有 UE 导入流程关联。
+
+第二批：
+
+1. 官方 ComfyUI 前端固定版本接入。
+2. 代理和 WebSocket。
+3. Workflow Center。
+4. 草稿保存。
+5. 校验和测试。
+6. 不可变版本发布。
+7. 发布版本生产。
+
+第三批：
+
+1. 工作流审批。
+2. 节点和模型依赖管理。
+3. 贴图质量检测。
+4. UE 材质自动创建。
+5. 审核与发布。
+6. 完整资产血缘。
+
+## 十二、验收标准
+
+必须实际验证以下流程：
+
+A. 资产：
+
+ComfyUI 生成贴图 → FastAPI 资产登记 → Studio 资产浏览器显示 → 打开详情 → 查看版本和来源。
+
+B. PBR：
+
+选中 BaseColor、Normal、Roughness、Metallic → 创建 Texture Set → PBR 预览 → 修改 UV Tiling → 保存预览配置。
+
+C. 官方 ComfyUI：
+
+Studio 打开 Workflow Editor → 官方节点画布正常显示 → 添加节点 → 连线 → 保存草稿 → 重新打开后内容仍然存在。
+
+D. 发布：
+
+工作流校验 → 测试执行 → 发布版本 → 通过 FastAPI 指定版本创建生产任务 → ComfyUI 执行 → 结果登记。
+
+E. UE：
+
+Texture Set 或生成结果 → 现有 UE 插件 → 导入 → 创建材质 → 截图 → 任务报告。
+
+F. 安全：
+
+未登录用户不能通过代理访问 ComfyUI；无项目权限用户不能编辑或发布工作流；生产任务不能使用未发布版本。
+
+## 十三、开发要求
+
+- 每个阶段完成后运行现有测试。
+- 增加对应单元测试和集成测试。
+- 数据库变更必须提供迁移。
+- 不删除已有功能。
+- 不随意更改现有 API。
+- 不自动杀掉 UE 或 ComfyUI 进程。
+- 不将未知执行状态的任务自动重跑。
+- 不提交未验证的 ComfyUI 前端版本。
+- 先审查再编码，分阶段提交。
+- 每阶段输出变更文件清单、测试结果、未完成事项和运行方法。
+
+**第一轮只执行仓库审查，并完成第一阶段的实现计划。确认现有结构后再开始改代码。**

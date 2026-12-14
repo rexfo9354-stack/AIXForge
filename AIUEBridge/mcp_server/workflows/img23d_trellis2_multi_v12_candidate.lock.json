@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "kind": "workflow_candidate",
+  "status": "CANDIDATE_REAL_GLB_VALIDATED",
+  "workflow_id": "img23d_trellis2_multi_v12_candidate",
+  "display_name": "图生3D Trellis2 多视图（卫星）v12 候选：WeldVertices + FillHoles 修复链",
+  "created_at": "2026-11-28T00:00:00+08:00",
+  "derived_from": {
+    "workflow_id": "img23d_trellis2_multi",
+    "locked_version": 11,
+    "workflow_json_sha256": "475b0933f47e0f2bf3d5ccbde7ce224b66b82ff3802b4e330080a0bfd7cfced7",
+    "schema_json_sha256": "62999ec8269a7a72a11ddc471dd58450759ab7a8cddbefca98a40d5f5484ae6a",
+    "v11_untouched": true
+  },
+  "production_safety": {
+    "production_workflow_id": "img23d_trellis2_multi",
+    "production_version_still": 11,
+    "db_pointer_changed": false,
+    "candidate_is_distinct_id": true,
+    "promotion_requires_explicit_user_approval": true
+  },
+  "hashes": {
+    "algorithm": "sha256(raw file bytes)",
+    "workflow_json_sha256": "94edc87f7dde7f90a032686bb2316c0bb12029ef90186bc7515d7795e7e7747d",
+    "schema_json_sha256": "62999ec8269a7a72a11ddc471dd58450759ab7a8cddbefca98a40d5f5484ae6a"
+  },
+  "files": {
+    "repository_workflow": "AIUEBridge/mcp_server/workflows/comfyui/img23d_trellis2_multi_v12_candidate.json",
+    "repository_schema": "AIUEBridge/mcp_server/workflows/comfyui/img23d_trellis2_multi_v12_candidate.schema.json",
+    "lock": "AIUEBridge/mcp_server/workflows/img23d_trellis2_multi_v12_candidate.lock.json",
+    "validator": "AIUEBridge/mcp_server/scripts/validate_workflow_candidate.py",
+    "test": "AIUEBridge/mcp_server/tests/test_workflow_v12_candidate.py"
+  },
+  "graph": {
+    "nodes": 61,
+    "links": 93,
+    "tokens": 13,
+    "output_node": "322",
+    "output_kind": "3d / GLB",
+    "batch_node": "326"
+  },
+  "repair_chain": {
+    "insertion_point": "DecimateMesh(186) -> MeshSmoothNormals(238)",
+    "nodes_added": [
+      {
+        "id": "340",
+        "class_type": "WeldVertices",
+        "inputs": {
+          "mesh": ["186", 0],
+          "epsilon_rel": 1e-05,
+          "epsilon_abs": 0.0
+        }
+      },
+      {
+        "id": "341",
+        "class_type": "FillHoles",
+        "inputs": {
+          "mesh": ["340", 0],
+          "max_perimeter": 0.01,
+          "weld_epsilon_rel": 0.0,
+          "max_vertices": 16,
+          "fill_chains": false
+        }
+      }
+    ],
+    "links_changed": [
+      {
+        "node": "238",
+        "input": "mesh",
+        "from": ["186", 0],
+        "to": ["341", 0]
+      }
+    ],
+    "unchanged_constraints": [
+      "node 23 steps remains 12",
+      "node 91 positive/negative remain connected to 400",
+      "nodes 324/325/331 are not deleted",
+      "node 322 Save3DAdvanced remains the output node",
+      "all 13 v11 schema tokens remain unchanged",
+      "bakes still use high_poly from 241 and reference_mesh from 92"
+    ],
+    "not_integrated": [
+      "MergeMeshes",
+      "RotateMesh",
+      "Load3D",
+      "Load3DAdvanced",
+      "SaveGLB",
+      "Preview3D"
+    ]
+  },
+  "dry_run": {
+    "command": "python AIUEBridge/mcp_server/scripts/validate_workflow_candidate.py --object-info-url http://127.0.0.1:8188/object_info",
+    "result": "PASSED",
+    "submission_performed": false,
+    "database_writes": 0,
+    "object_info_registered_classes": true
+  },
+  "real_validation": {
+    "mode": "img23d",
+    "workflow_id_override": "img23d_trellis2_multi_v12_candidate",
+    "input_image": "D.png",
+    "profile": "default validation profile (same as v11 T-ED3B13BB7F)",
+    "task_id": "T-CFCF0C057A",
+    "status": "SUCCEEDED",
+    "duration_seconds": 138.656,
+    "prompt_id": "efedf95d-c0b9-4fd9-8538-dd9a7afb1676",
+    "idempotency_key": "mesh-v12candidate-D-20261128193730",
+    "output": {
+      "filename": "ComfyUI_00030.glb",
+      "node_id": "322",
+      "size_bytes": 67312828,
+      "sha256": "68ef5990165c87f1136154d572503a97fcf534f39488ded86205d8bb4a3a7309",
+      "asset_id": "A-C72930DBCC",
+      "review_status": "PENDING_REVIEW",
+      "stored_path": "Saved/AIUEBridgeData/assets/library/A-C72930DBCC/v1/ComfyUI_00030.glb"
+    },
+    "comfyui_history_confirmed": {
+      "node_340": "WeldVertices mesh=['186',0], epsilon_rel=1e-05, epsilon_abs=0.0",
+      "node_341": "FillHoles mesh=['340',0], max_perimeter=0.01, weld_epsilon_rel=0.0, max_vertices=16, fill_chains=false",
+      "node_238": "MeshSmoothNormals mesh=['341',0]",
+      "node_186": "DecimateMesh target_face_count=1537900",
+      "node_241": "RemeshMesh resolution=1332, sign_mode=solid",
+      "node_23": "KSampler steps=12 (unchanged)",
+      "node_322": "Save3DAdvanced filename_prefix=3d/ComfyUI"
+    },
+    "glb_inspection": {
+      "gltf_version": 2,
+      "meshes": 1,
+      "primitives": 1,
+      "materials": 1,
+      "images": 3,
+      "textures": 3,
+      "position_vertices": 816236,
+      "triangles": 1535890,
+      "comparison_v11": {
+        "v11_vertices": 813457,
+        "v11_triangles": 1535962,
+        "vertex_delta": 2779,
+        "triangle_delta": -72,
+        "v11_size_bytes": 68938852,
+        "v12_size_bytes": 67312828,
+        "size_delta_bytes": -1626024
+      }
+    }
+  },
+  "verification": {
+    "pass_condition": "validator ok=true, v11 hashes unchanged, candidate prompt builds with no unresolved tokens, 61 nodes / 93 links, output node 322, class_types present in /object_info, and real GLB generation task SUCCEEDED with nodes 340/341 present in ComfyUI history"
+  }
+}

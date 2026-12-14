@@ -1,0 +1,79 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "bride.png"
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "groom.png"
+      }
+    },
+    "3": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "wedding_scene.png"
+      }
+    },
+    "4": {
+      "class_type": "BatchImagesNode",
+      "inputs": {
+        "image0": [
+          "1",
+          0
+        ],
+        "image1": [
+          "2",
+          0
+        ],
+        "image2": [
+          "3",
+          0
+        ]
+      }
+    },
+    "5": {
+      "class_type": "KlingOmniProImageToVideoNode",
+      "inputs": {
+        "model_name": "kling-v3-omni",
+        "prompt": "Close-up side profile of the beautiful Chinese bride in red wedding dress with golden floral crown. She presses a smartphone firmly to her ear with one hand. The phone screen's soft light illuminates half her face, creating emotional chiaroscuro. At first her eyes are calm and hopeful, then suddenly they widen with shock and realization. Her lips part slightly. Tears silently slide down her cheek one by one. She presses her other hand firmly to her mouth to suppress any sobs. From the right edge of frame, the groom in dark navy suit gently leans in toward her, reaching his hand to grip the back of the empty golden chair next to him - his knuckles white with emotion. Warm soft glowing cinematic lighting. The camera slowly pushes in as her tears fall. Emotional breakdown, restrained grief, no wailing or screaming. No grandmother figure appears anywhere. No text on phone screen.",
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "reference_images": [
+          "4",
+          0
+        ],
+        "resolution": "1080p",
+        "storyboards": {
+          "key": "disabled",
+          "inputs": {}
+        },
+        "generate_audio": false,
+        "seed": 12345
+      }
+    },
+    "6": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "5",
+          0
+        ],
+        "filename_prefix": "Scene4_Message",
+        "format": {
+          "key": "mp4",
+          "inputs": {}
+        },
+        "codec": {
+          "key": "h264",
+          "inputs": {
+            "preset": "medium"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIUEBridge — 统一工作台</title>
+  <link rel="stylesheet" href="/static/style.css?v=20261129a" />
+  <script type="importmap">
+    {"imports": {"three": "/three-r186/build/three.core.js"}}
+  </script>
+  <script type="module" src="/static/studio/three-bridge.js?v=3"></script>
+</head>
+<body>
+  <div class="app">
+    <!-- 顶栏：品牌 / 全局导航 / 服务状态 -->
+    <header class="topbar">
+      <a class="brand" href="/">
+        <img class="brand-icon brand-logo" src="/static/brand-logo.png" alt="AIUEBridge 标志" />
+        <span class="brand-text">
+          <h1>AIUEBridge</h1>
+          <p>UE AI Console</p>
+        </span>
+      </a>
+
+      <div class="topbar-spacer"></div>
+
+      <div class="status-bar">
+        <div class="status-chip" id="status-ue">
+          <span class="dot"></span>
+          <span class="label">Unreal</span>
+          <span class="value">…</span>
+        </div>
+        <div class="status-chip" id="status-comfy">
+          <span class="dot"></span>
+          <span class="label">ComfyUI</span>
+          <span class="value">…</span>
+        </div>
+        <div class="status-chip" id="status-blender" title="Blender 安装与运行状态">
+          <span class="dot"></span>
+          <span class="label">Blender</span>
+          <span class="value">…</span>
+        </div>
+        <div class="status-chip" id="status-ollama">
+          <span class="dot"></span>
+          <span class="label">Ollama</span>
+          <span class="value">…</span>
+        </div>
+        <div class="status-chip" id="status-model" title="当前使用的 LLM 模型">
+          <span class="dot"></span>
+          <span class="label">LLM</span>
+          <span class="value">…</span>
+        </div>
+      </div>
+
+      <button class="btn-icon btn-refresh" id="btn-refresh-status" type="button" title="刷新状态">↻</button>
+    </header>
+
+    <div class="app-body">
+      <aside class="global-rail" id="global-nav" aria-label="全局导航"></aside>
+
+      <!-- 自然语言对话主区 -->
+      <main class="chat-area">
+        <!-- 左侧：历史会话 -->
+        <aside class="chat-side" id="chat-side" aria-label="历史会话">
+          <button type="button" class="btn-new-session" id="btn-new-session" title="清空当前聊天窗口并创建新会话">
+            <span class="bns-plus">＋</span> 创建新会话
+          </button>
+          <div class="rail-title">
+            历史会话
+            <button type="button" class="rail-refresh" id="btn-session-refresh" title="刷新历史会话">↻</button>
+          </div>
+          <ul class="session-list" id="session-list">
+            <li class="empty-hint">加载中…</li>
+          </ul>
+        </aside>
+
+        <div class="chat-main">
+        <header class="chat-header">
+          <div class="chat-header-title">
+            <h2>自然语言控制台</h2>
+            <span class="session-id" id="session-label"></span>
+          </div>
+          <!-- 服务切换：水平铺开在标题栏右侧（原右侧服务栏已移除） -->
+          <div class="chat-header-services" role="group" aria-label="服务切换">
+            <button type="button" class="rail-entry svc-chip" data-scope="ue" aria-current="true" title="UnrealEngine">
+              <span class="rail-entry-name">Unreal</span>
+              <span class="rail-state" id="rail-state-ue"><i class="dot"></i><em>…</em></span>
+            </button>
+            <button type="button" class="rail-entry svc-chip" data-scope="comfy" title="ComfyUI">
+              <span class="rail-entry-name">ComfyUI</span>
+              <span class="rail-state" id="rail-state-comfy"><i class="dot"></i><em>…</em></span>
+            </button>
+            <button type="button" class="rail-entry svc-chip" data-scope="blender" title="Blender">
+              <span class="rail-entry-name">Blender</span>
+              <span class="rail-state" id="rail-state-blender"><i class="dot"></i><em>…</em></span>
+            </button>
+          </div>
+          <div class="chat-header-meta">
+            <button class="btn ghost btn-sm" id="btn-clear" type="button">清空对话</button>
+          </div>
+        </header>
+
+        <div class="chat-quickbar">
+          <span class="quickbar-label">快捷指令</span>
+          <div class="quick-actions">
+            <button class="chip chip-prompt" data-scope="ue" data-prompt="扫描 /Game 目录下全部项目资产（蓝图、Input、Widget 等），按类别完整列出">列出蓝图</button>
+            <button class="chip chip-prompt" data-scope="ue" data-prompt="在 /Game/Test 下创建一个名为 BP_Demo 的 Actor 蓝图">创建蓝图</button>
+            <button class="chip chip-prompt" data-scope="comfy" data-prompt="列出当前可用的 ComfyUI 工作流">列出工作流</button>
+            <button class="chip chip-prompt" data-scope="comfy" data-prompt="用 ComfyUI 的 text2img_zimage 生成一张潮湿石砖纹理">生成纹理</button>
+            <button class="chip chip-prompt" data-scope="blender" data-prompt="检查 Blender 是否可用，并列出支持的 op">检查状态</button>
+            <button class="chip chip-prompt" data-scope="blender" data-prompt="用 Blender 把模型减面到 8000 三角面并导出 FBX">减面导出</button>
+          </div>
+        </div>
+
+        <section class="chat-outline" id="chat-outline" aria-label="当前会话问题节点">
+          <div class="outline-head">
+            <span>当前会话 · 问题节点</span>
+            <span class="outline-count" id="outline-count">0</span>
+          </div>
+          <ol class="outline-list" id="outline-list">
+            <li class="empty-hint">暂无提问</li>
+          </ol>
+        </section>
+
+        <div class="messages" id="messages">
+          <div class="message assistant">
+            <div class="avatar">AI</div>
+            <div class="bubble">
+              <div class="md-body">
+                <p>你好！我是 AIUEBridge 助手。你可以用自然语言操作 Unreal Engine、ComfyUI 与 Blender，例如：</p>
+                <ul>
+                  <li>在 <code>/Game/Characters</code> 创建 <strong>BP_Enemy</strong> 蓝图</li>
+                  <li>用 ComfyUI 的 <code>text2img_zimage</code> 生成一张潮湿石砖纹理</li>
+                  <li>用 Blender 把模型减面到 8000 三角面并导出 FBX</li>
+                  <li>查询最近任务的执行进度</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tool-log" id="tool-log" hidden>
+          <div class="tool-log-header">
+            <span>工具执行日志</span>
+            <button class="btn-icon" id="btn-close-log" type="button" title="关闭">×</button>
+          </div>
+          <pre id="tool-log-content"></pre>
+        </div>
+
+        <div class="asset-viewer" id="asset-viewer" hidden>
+          <div class="asset-viewer-backdrop"></div>
+          <div class="asset-viewer-panel">
+            <div class="asset-viewer-header">
+              <span id="asset-viewer-title">资产详情</span>
+              <div class="asset-viewer-actions">
+                <button class="btn secondary btn-sm" id="btn-copy-asset-code" type="button" title="复制全部内容">复制代码</button>
+                <button class="btn primary btn-sm" id="btn-export-blueprint-code" type="button" title="将已选卡片保存到项目 Content\BP_Code 目录" disabled>生成蓝图代码</button>
+                <button class="btn-icon" id="btn-close-asset-viewer" type="button" title="关闭">×</button>
+              </div>
+            </div>
+            <div class="asset-viewer-picker" id="asset-viewer-picker" role="tablist" aria-label="选择资产"></div>
+            <pre class="asset-viewer-code" id="asset-viewer-code"></pre>
+          </div>
+        </div>
+
+        <form class="input-bar comfy-composer" id="chat-form">
+          <div class="composer-main">
+            <div class="composer-thumbs" id="composer-thumbs" hidden title="参考图片（点击缩略图设为主图，可一次粘贴多张）"></div>
+            <button type="button" class="composer-upload" id="composer-upload" title="添加参考图片（也可直接粘贴或拖入图片）">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>添加图片</span>
+            </button>
+            <input type="file" id="composer-file" accept="image/*" multiple hidden />
+            <textarea id="chat-input" rows="1" placeholder="描述创作需求；输入 @ 可弹出参考图候选并插入 @image#N:文件名 引用（图生图/图生视频自动挂载），也可直接粘贴或拖入图片" autofocus></textarea>
+          </div>
+
+          <div class="composer-toolbar">
+            <div class="composer-tools composer-tools-left">
+              <div class="composer-dropdown">
+                <button type="button" class="composer-pill" id="composer-mode-btn" aria-expanded="false">
+                  <svg class="composer-mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+                  <span id="composer-mode-label">Agent 模式</span>
+                  <span class="composer-caret">⌄</span>
+                </button>
+                <div class="composer-menu" id="composer-mode-menu" hidden>
+                  <button type="button" data-compose-mode="agent" class="active">Agent 模式 <span class="composer-check">✓</span></button>
+                  <button type="button" data-compose-mode="image">图片生成</button>
+                  <button type="button" data-compose-mode="video">视频生成</button>
+                  <button type="button" data-compose-mode="img23d">图生3D模型</button>
+                  <button type="button" data-compose-mode="pixal3d">图生3D · Pixal3D MV</button>
+                  <button type="button" data-compose-mode="bgedit">换背景</button>
+                  <button type="button" data-compose-mode="bgeditMulti">换背景 · 多图</button>
+                  <button type="button" data-compose-mode="music">音乐生成</button>
+                  <button type="button" data-compose-mode="sa3">Stable Audio 3 音乐</button>
+                </div>
+              </div>
+              <button type="button" class="composer-tool" id="composer-settings" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg>
+                <span id="composer-settings-summary">创作设置</span>
+              </button>
+              <button type="button" class="composer-tool" id="composer-skills">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.1 5.1L20 10l-5.9 1.9L12 17l-2.1-5.1L4 10l5.9-1.9z"/></svg>
+                <span>技能</span>
+              </button>
+              <button type="button" class="composer-tool composer-at" id="composer-mention" title="添加主体">@</button>
+            </div>
+
+            <div class="composer-tools composer-tools-right">
+              <div class="composer-dropdown">
+                <button type="button" class="composer-model" id="composer-model-btn" aria-expanded="false">
+                  <span id="composer-model-label">MiniMax H3</span>
+                  <span class="composer-caret">⌄</span>
+                </button>
+                <div class="composer-menu composer-menu-right" id="composer-model-menu" hidden>
+                  <button type="button" data-model="minimaxH3" class="active">MiniMax H3 <span class="composer-check">✓</span></button>
+                  <button type="button" data-model="z-image">Z-Image Turbo</button>
+                  <button type="button" data-model="trellis2">图生3D模型</button>
+                  <button type="button" data-model="pixal3d">Pixal3D · 多视图</button>
+                  <button type="button" data-model="qwenImageEdit">Qwen-Image-Edit 2511</button>
+                  <button type="button" data-model="qwenImageEditMulti">Qwen-Image-Edit 2511 · 多图</button>
+                  <button type="button" data-model="aceStep">ACE-Step 1.5</button>
+                  <button type="button" data-model="stableAudio3">Stable Audio 3</button>
+                  <button type="button" data-model="flux1Dev">FLUX.1-dev</button>
+                </div>
+              </div>
+              <button type="button" class="composer-icon-btn" id="composer-mic" title="语音输入">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+              </button>
+              <button type="submit" class="composer-send" id="btn-send" title="发送">
+                <span class="send-text" hidden>发送</span>
+                <span class="spinner" hidden></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="composer-settings" id="composer-settings-panel" hidden>
+            <div class="composer-settings-tabs" role="tablist" aria-label="创作设置类型">
+              <button type="button" class="active" data-setting-tab="video" role="tab">视频</button>
+              <button type="button" data-setting-tab="image" role="tab">图片</button>
+            </div>
+            <div class="composer-settings-pane" data-setting-pane="video">
+              <div class="settings-model-row">
+                <span class="settings-model-label">模型 · 智能</span>
+                <span class="settings-model-value" id="settings-model-value">MiniMax H3</span>
+              </div>
+              <div class="settings-block">
+                <span class="settings-label">比例</span>
+                <div class="ratio-grid" data-ratio-group="video">
+                  <button type="button" class="ratio-option active" data-ratio="smart" data-width="480" data-height="864">智能</button>
+                  <button type="button" class="ratio-option" data-ratio="21:9" data-width="1024" data-height="432">21:9</button>
+                  <button type="button" class="ratio-option" data-ratio="16:9" data-width="864" data-height="480">16:9</button>
+                  <button type="button" class="ratio-option" data-ratio="4:3" data-width="768" data-height="576">4:3</button>
+                  <button type="button" class="ratio-option" data-ratio="1:1" data-width="720" data-height="720">1:1</button>
+                  <button type="button" class="ratio-option" data-ratio="3:4" data-width="576" data-height="768">3:4</button>
+                  <button type="button" class="ratio-option" data-ratio="9:16" data-width="480" data-height="864">9:16</button>
+                </div>
+              </div>
+              <div class="settings-block">
+                <span class="settings-label">清晰度</span>
+                <div class="quality-row" data-quality-group="video">
+                  <button type="button" class="quality-option active" data-quality="smart" data-steps="8">智能</button>
+                  <button type="button" class="quality-option" data-quality="480p" data-steps="6">480P</button>
+                  <button type="button" class="quality-option" data-quality="720p" data-steps="8">720P</button>
+                  <button type="button" class="quality-option" data-quality="1080p" data-steps="12">1080P</button>
+                </div>
+              </div>
+            </div>
+            <div class="composer-settings-pane" data-setting-pane="image" hidden>
+              <div class="settings-model-row">
+                <span class="settings-model-label">模型 · 智能</span>
+                <span class="settings-model-value">Z-Image Turbo</span>
+              </div>
+              <div class="settings-block">
+                <span class="settings-label">比例</span>
+                <div class="ratio-grid" data-ratio-group="image">
+                  <button type="button" class="ratio-option active" data-ratio="smart" data-width="1024" data-height="1024">智能</button>
+                  <button type="button" class="ratio-option" data-ratio="1:1" data-width="1024" data-height="1024">1:1</button>
+                  <button type="button" class="ratio-option" data-ratio="3:4" data-width="768" data-height="1024">3:4</button>
+                  <button type="button" class="ratio-option" data-ratio="16:9" data-width="1216" data-height="684">16:9</button>
+                  <button type="button" class="ratio-option" data-ratio="4:3" data-width="1024" data-height="768">4:3</button>
+                  <button type="button" class="ratio-option" data-ratio="9:16" data-width="684" data-height="1216">9:16</button>
+                  <button type="button" class="ratio-option" data-ratio="2:3" data-width="768" data-height="1152">2:3</button>
+                  <button type="button" class="ratio-option" data-ratio="3:2" data-width="1152" data-height="768">3:2</button>
+                  <button type="button" class="ratio-option" data-ratio="12:19" data-width="768" data-height="1216">12:19</button>
+                  <button type="button" class="ratio-option" data-ratio="9:21" data-width="576" data-height="1344">9:21</button>
+                </div>
+              </div>
+              <div class="settings-block">
+                <span class="settings-label">清晰度</span>
+                <div class="quality-row" data-quality-group="image">
+                  <button type="button" class="quality-option active" data-quality="smart" data-steps="9">智能</button>
+                  <button type="button" class="quality-option" data-quality="1.5k" data-steps="12">1.5K</button>
+                  <button type="button" class="quality-option" data-quality="2k" data-steps="16">2K</button>
+                  <button type="button" class="quality-option" data-quality="4k" data-steps="20">4K</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+        </div>
+      </main>
+
+      <!-- 右侧：模块工作区 -->
+      <aside class="sidebar sidebar-right">
+        <div class="right-workspace">
+          <div class="workspace-head">
+            <div class="workspace-head-row">
+              <div class="workspace-title">
+                <span class="workspace-kicker" id="workspace-kicker">工作区</span>
+                <div class="tool-title" id="tool-title">项目</div>
+              </div>
+              <a class="module-back" href="/">← 返回控制台</a>
+            </div>
+            <div class="tab-bar tab-bar-workspace" role="tablist" data-tab-scope="main">
+              <button class="tab active" type="button" data-tab="project" role="tab">项目</button>
+            </div>
+          </div>
+
+          <!-- 运维模块侧栏（仅 /studio/ops 页面显示） -->
+          <nav class="ops-modules" id="ops-modules" aria-label="运维模块"></nav>
+
+          <!-- 项目浏览器 -->
+          <div class="right-section active" id="right-panel-project" role="tabpanel">
+            <div class="project-panel">
+              <div class="project-open-bar">
+                <input
+                  id="project-path-input"
+                  class="project-path-input"
+                  type="text"
+                  spellcheck="false"
+                  placeholder="D:\UrealEngie\CPPtest"
+                  title="UE 项目根目录（含 .uproject）"
+                />
+                <button class="btn secondary btn-sm" id="btn-project-open" type="button">打开</button>
+              </div>
+              <p class="project-browser-status" id="project-browser-status">输入路径后点击打开</p>
+              <div class="project-workspace">
+                <div class="project-code-pane" id="project-code-pane">
+                  <div class="project-code-header">
+                    <span class="project-code-title" id="project-code-title">选择文件查看内容</span>
+                    <button class="btn secondary btn-sm" id="btn-project-copy-code" type="button" disabled>复制</button>
+                  </div>
+                  <pre class="project-code-content" id="project-code-content">// 点击左侧文件树中的 .cpp / .h / .ini 或 .uasset</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI 模型中心 -->
+          <div class="right-section" id="right-panel-models" role="tabpanel" hidden>
+            <div class="section-head">
+              <a class="btn-link external" href="https://ollama.com/library" target="_blank" rel="noopener noreferrer">Ollama Library ↗</a>
+              <a class="btn-link external" href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama下载 ↗</a>
+            </div>
+            <div class="tab-bar tab-bar-sub" role="tablist" data-tab-scope="model">
+              <button class="tab active" type="button" data-tab="current" role="tab">当前</button>
+              <button class="tab" type="button" data-tab="installed" role="tab">已安装</button>
+              <button class="tab" type="button" data-tab="browse" role="tab">浏览</button>
+            </div>
+
+            <div class="tab-panel active" id="tab-current" role="tabpanel">
+              <label class="field-label">对话模型</label>
+              <ul class="model-cards model-cards-current" id="current-model-list">
+                <li class="empty-hint">检测中…</li>
+              </ul>
+              <p class="hint model-hint" id="model-hint">—</p>
+            </div>
+
+            <div class="tab-panel" id="tab-installed" role="tabpanel" hidden>
+              <ul class="model-cards model-cards-tall" id="installed-model-links">
+                <li class="empty-hint">检测中…</li>
+              </ul>
+            </div>
+
+            <div class="tab-panel" id="tab-browse" role="tabpanel" hidden>
+              <p class="hint browse-hint">点击 pull 下载；卡片显示进度/结果（刷新后保留），详情同步至「命令行」</p>
+              <div class="model-grid model-grid-tall" id="popular-model-links"></div>
+            </div>
+          </div>
+
+          <!-- 命令行 -->
+          <div class="right-section" id="right-panel-shell" role="tabpanel" hidden>
+            <section class="terminal-panel" id="shell-panel">
+              <div class="terminal-toolbar">
+                <span class="badge">cmd</span>
+                <p class="hint shell-hint" id="shell-hint">mcp_server 目录</p>
+                <button class="btn-icon" id="btn-clear-shell" type="button" title="清屏">⌫</button>
+              </div>
+              <pre class="shell-output shell-output-tall" id="shell-output"># 输出区域 — 快捷命令见下方</pre>
+              <form class="shell-form" id="shell-form">
+                <span class="shell-prompt">&gt;</span>
+                <input id="shell-input" class="shell-input" type="text" placeholder="ollama list" autocomplete="off" spellcheck="false" />
+                <button type="submit" class="btn primary shell-run" id="btn-shell-run">运行</button>
+              </form>
+              <div class="shell-groups">
+                <div class="shell-group">
+                  <span class="group-label">Ollama</span>
+                  <div class="group-chips">
+                    <button type="button" class="chip chip-sm chip-shell" data-shell="ollama list">list</button>
+                    <button type="button" class="chip chip-sm chip-shell" data-shell="ollama ps">ps</button>
+                    <button type="button" class="chip chip-sm chip-shell" data-shell="ollama --version">ver</button>
+                  </div>
+                </div>
+                <div class="shell-group">
+                  <span class="group-label">UE</span>
+                  <div class="group-chips" id="ue-shell-chips">
+                    <button type="button" class="chip chip-sm chip-shell" data-shell="curl.exe http://127.0.0.1:18765/api/health">health</button>
+                    <button type="button" class="chip chip-sm chip-shell" data-shell="curl.exe http://127.0.0.1:18765/api/tools">tools</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- 任务 -->
+          <div class="right-section" id="right-panel-tasks" role="tabpanel" hidden>
+            <div class="section-head">
+              <span class="badge">任务编排</span>
+              <button class="btn secondary btn-sm" id="btn-task-refresh" type="button">刷新</button>
+            </div>
+            <p class="hint">最近 20 个任务；点击条目查看计划步骤，可审批 / 取消 / 重试。</p>
+            <div class="section-head">
+              <span class="badge">提交任务</span>
+            </div>
+            <label class="field-label">计划模板</label>
+            <select class="model-select" id="task-template-select">
+              <option value="texture_to_ue_material_v1">纹理生成 → UE 材质</option>
+              <option value="blueprint_setup_v1">蓝图搭建</option>
+              <option value="widget_setup_v1">Widget 搭建</option>
+              <option value="gameplay_setup_v1">Gameplay 配置</option>
+            </select>
+            <div id="task-form-fields"></div>
+            <details class="fold-panel">
+              <summary>高级参数（JSON，可选）</summary>
+              <p class="hint">与上方表单合并提交；同名字段以表单为准。</p>
+              <textarea class="model-select" id="task-params" rows="3" spellcheck="false" placeholder='{"key": "value"}'></textarea>
+            </details>
+            <div class="action-row">
+              <button class="btn primary btn-sm" id="btn-task-submit" type="button">提交任务</button>
+            </div>
+            <div class="task-list" id="task-list">
+              <div class="empty-hint">加载中…</div>
+            </div>
+            <div class="task-progress-detail" id="task-progress-detail" hidden></div>
+            <pre class="task-detail" id="task-detail">选择任务查看详情</pre>
+            <div id="task-step-actions"></div>
+            <pre class="task-detail" id="task-events" hidden></pre>
+            <div class="section-head">
+              <span class="badge">任务报告</span>
+              <button class="btn secondary btn-sm" id="btn-task-report" type="button">生成报告</button>
+            </div>
+            <div class="task-detail" id="task-report" hidden></div>
+          </div>
+
+          <!-- 批量 -->
+          <div class="right-section" id="right-panel-batch" role="tabpanel" hidden>
+            <div class="section-head">
+              <span class="badge">受限批量</span>
+              <button class="btn secondary btn-sm" id="btn-batch-refresh" type="button">刷新</button>
+            </div>
+            <p class="hint">选择工作流并填写参数，一次提交多个生成任务；数量受工作流批量上限约束，seed 参数会按条目序号自动递增。</p>
+            <label class="field-label">工作流</label>
+            <select class="model-select" id="batch-workflow-select"></select>
+            <label class="field-label">参数（JSON，可留空）</label>
+            <textarea class="model-select" id="batch-params" rows="4" spellcheck="false" placeholder='{"seed": 42}'></textarea>
+            <label class="field-label">数量</label>
+            <input class="model-select" id="batch-count" type="number" min="1" value="2" />
+            <div class="action-row">
+              <button class="btn primary btn-sm" id="btn-batch-submit" type="button">提交批量</button>
+            </div>
+            <div class="section-head">
+              <span class="badge">批次记录</span>
+            </div>
+            <div class="task-list" id="batch-list">
+              <div class="empty-hint">加载中…</div>
+            </div>
+            <pre class="task-detail" id="batch-detail">选择批次查看详情</pre>
+          </div>
+
+          <!-- 生成（文生图 / 图生视频 / 文生视频 / 图生3D模型） -->
+          <div class="right-section" id="right-panel-generate" role="tabpanel" hidden>
+            <div class="section-head">
+              <span class="badge">AI 生成 · ComfyUI</span>
+              <a class="btn-link external" href="/studio/comfyui" target="_blank" rel="noopener">打开 ComfyUI 画布 ↗</a>
+            </div>
+            <div class="tab-bar tab-bar-sub" role="tablist" data-tab-scope="generate" id="generate-modes">
+              <button class="tab active" type="button" data-gmode="text2img" role="tab">文生图</button>
+              <button class="tab" type="button" data-gmode="img2vid" role="tab">图生视频</button>
+              <button class="tab" type="button" data-gmode="text2vid" role="tab">文生视频</button>
+              <button class="tab" type="button" data-gmode="img23d" role="tab">图生3D模型</button>
+              <button class="tab" type="button" data-gmode="img23d_pixal3d" role="tab">图生3D · Pixal3D MV</button>
+              <button class="tab" type="button" data-gmode="img2img_bg_replace" role="tab">换背景</button>
+              <button class="tab" type="button" data-gmode="img2img_bg_replace_multi" role="tab">换背景 · 多图</button>
+              <button class="tab" type="button" data-gmode="ace_step15" role="tab">音乐生成</button>
+              <button class="tab" type="button" data-gmode="stable_audio3" role="tab">Stable Audio 3</button>
+              <button class="tab" type="button" data-gmode="flux1_dev" role="tab">FLUX.1-dev</button>
+            </div>
+            <p class="generate-workflow-line">当前工作流：<code id="generate-workflow-badge">text2img_zimage</code></p>
+            <p class="hint" id="generate-hint">生成结果自动登记到资产库，可在资产详情中手动推送 UE。</p>
+            <div class="generate-preset-line">
+              <span class="generate-preset-title">参数档次</span>
+              <div class="tab-bar tab-bar-sub" id="generate-presets" role="tablist">
+                <button class="tab" type="button" data-preset="low" role="tab">低</button>
+                <button class="tab active" type="button" data-preset="medium" role="tab">中</button>
+                <button class="tab" type="button" data-preset="high" role="tab">高</button>
+              </div>
+              <span class="hint" id="generate-preset-hint">按 32G 内存 / RTX 4070 Ti Super 预设，可手动微调。</span>
+            </div>
+            <label class="field-label">提示词</label>
+            <textarea class="model-select" id="generate-prompt" rows="3" spellcheck="false" placeholder="描述你想要的画面；可输入 @ 引用参考图（生成 @image#N:文件名 标记，引用将自动挂载为工作流输入），例如：把 @image#1 中的球鞋放到雪山之巅"></textarea>
+            <div id="generate-negative-wrap">
+              <label class="field-label">反向提示词</label>
+              <textarea class="model-select" id="generate-negative" rows="2" spellcheck="false" placeholder="例如：blurry, low quality, watermark">blurry, low quality, watermark</textarea>
+            </div>
+            <div class="generate-grid">
+              <label class="generate-field">宽
+                <input class="model-select" id="generate-width" type="number" min="256" max="2048" step="64" value="1024" />
+              </label>
+              <label class="generate-field">高
+                <input class="model-select" id="generate-height" type="number" min="256" max="2048" step="64" value="1024" />
+              </label>
+              <label class="generate-field">种子
+                <input class="model-select" id="generate-seed" type="number" min="0" max="4294967295" step="1" value="42" />
+              </label>
+              <label class="generate-field">步数
+                <input class="model-select" id="generate-steps" type="number" min="1" max="50" step="1" value="9" />
+              </label>
+            </div>
+            <div class="generate-grid" id="generate-extra"></div>
+            <div class="action-row">
+              <button class="btn primary btn-sm" id="btn-generate-submit" type="button">开始生成</button>
+              <button class="btn ghost btn-sm" id="btn-generate-random-seed" type="button">随机种子</button>
+            </div>
+            <div class="generate-live" id="generate-live" hidden>
+              <div class="generate-live-head">
+                <span id="generate-live-label">准备中…</span>
+                <span id="generate-live-percent"></span>
+              </div>
+              <div class="generate-live-bar"><span id="generate-live-fill"></span></div>
+            </div>
+            <pre class="task-detail" id="generate-status">选择模式并填写提示词后开始生成</pre>
+            <div class="generate-results" id="generate-results"></div>
+          </div>
+
+          <!-- 工作流 -->
+          <div class="right-section" id="right-panel-workflows" role="tabpanel" hidden>
+            <div class="section-head">
+              <span class="badge">工作流模板</span>
+              <button class="btn secondary btn-sm" id="btn-workflow-refresh" type="button">刷新</button>
+            </div>
+            <p class="hint">已注册的工作流；点击条目查看详情与参数 Schema。</p>
+            <div class="task-list" id="workflow-list">
+              <div class="empty-hint">加载中…</div>
+            </div>
+            <pre class="task-detail" id="workflow-detail">选择工作流查看详情</pre>
+          </div>
+
+          <!-- 资产库 -->
+          <div class="right-section" id="right-panel-assets" role="tabpanel" hidden>
+            <div class="section-head">
+              <span class="badge">资产中心</span>
+              <div class="section-actions">
+                <a class="btn-link external" href="/studio/assets" title="打开完整资产中心">打开完整资产中心 ↗</a>
+                <button class="btn secondary btn-sm" id="btn-asset-refresh" type="button">刷新</button>
+              </div>
+            </div>
+            <p class="hint">已登记的生成资产；这里用于快速审核。完整浏览、分类筛选与 3D 预览请打开资产中心。</p>
+            <select class="model-select" id="asset-filter-status">
+              <option value="">全部状态</option>
+              <option value="PENDING_REVIEW">待审核</option>
+              <option value="APPROVED">已通过</option>
+              <option value="REJECTED">已驳回</option>
+            </select>
+            <input class="model-select" id="asset-filter-query" type="text" placeholder="按名称检索，回车生效" spellcheck="false" />
+            <div class="task-list" id="asset-list">
+              <div class="empty-hint">加载中…</div>
+            </div>
+            <pre class="task-detail" id="asset-detail">选择资产查看详情</pre>
+            <div id="asset-preview" hidden></div>
+          </div>
+
+          <!-- 运维 -->
+          <div class="right-section" id="right-panel-ops" role="tabpanel" hidden>
+            <div class="section-head">
+              <span class="badge">服务配置</span>
+            </div>
+            <p class="hint">UE MCP 与 Ollama 端点；修改 .env 后重新加载配置，必要时重启 Web 服务。</p>
+            <div class="endpoint-bar">
+              <span id="cfg-ue" title="UE Bridge">UE —</span>
+              <span id="cfg-ollama" title="Ollama">AI —</span>
+            </div>
+            <div class="config-actions">
+              <button class="btn secondary btn-sm" id="btn-reload-config" type="button">重新加载 .env</button>
+              <button class="btn ghost btn-sm config-restart" id="btn-restart-web" type="button">重启 Web</button>
+            </div>
+            <div class="section-head">
+              <span class="badge">数据备份</span>
+              <button class="btn secondary btn-sm" id="btn-backup-create" type="button">立即备份</button>
+            </div>
+            <p class="hint">备份含数据库与资产库；恢复前会自动做安全备份，恢复后需重启 Web。</p>
+            <div class="task-list" id="backup-list">
+              <div class="empty-hint">加载中…</div>
+            </div>
+            <div class="section-head">
+              <span class="badge">服务日志</span>
+              <button class="btn secondary btn-sm" id="btn-log-refresh" type="button">刷新</button>
+            </div>
+            <select class="model-select" id="log-file-select">
+              <option value="aiuebridge.log">aiuebridge.log（当前）</option>
+              <option value="aiuebridge.log.1">aiuebridge.log.1</option>
+              <option value="aiuebridge.log.2">aiuebridge.log.2</option>
+              <option value="aiuebridge.log.3">aiuebridge.log.3</option>
+              <option value="aiuebridge.log.4">aiuebridge.log.4</option>
+              <option value="aiuebridge.log.5">aiuebridge.log.5</option>
+            </select>
+            <pre class="task-detail log-viewer" id="log-viewer">点击刷新加载日志（最近 300 行）</pre>
+          </div>
+
+          <!-- 资源监控（AI 资源监控中心版式：指标卡 + 硬件/服务 + 图表卡片） -->
+          <div class="right-section" id="right-panel-monitor" role="tabpanel" hidden>
+            <div class="mon-topbar">
+              <div>
+                <h2 class="mon-title">系统概览</h2>
+                <p class="mon-subtitle" id="monitor-updated">AI 本地推理与生成服务运行状态 · 每 5 秒自动刷新</p>
+              </div>
+              <div class="mon-actions">
+                <span class="mon-status"><i class="mon-dot"></i>系统运行正常</span>
+                <button class="mon-btn" id="btn-monitor-refresh" type="button">↻ 刷新数据</button>
+              </div>
+            </div>
+
+            <div class="mon-head"><h3>资源概览</h3><span class="mon-tag">实时采样</span></div>
+            <div class="mon-metrics">
+              <div class="mon-card mon-metric"><div class="mon-icon mi-cpu">▣</div><div class="mon-metric-body"><div class="mon-label">CPU</div><div class="mon-value" id="mon-v-cpu">—</div><div class="mon-foot" id="mon-f-cpu">—</div></div></div>
+              <div class="mon-card mon-metric"><div class="mon-icon mi-mem">▤</div><div class="mon-metric-body"><div class="mon-label">内存</div><div class="mon-value" id="mon-v-mem">—</div><div class="mon-foot" id="mon-f-mem">—</div></div></div>
+              <div class="mon-card mon-metric"><div class="mon-icon mi-disk">▱</div><div class="mon-metric-body"><div class="mon-label">磁盘</div><div class="mon-value" id="mon-v-disk">—</div><div class="mon-foot" id="mon-f-disk">—</div></div></div>
+              <div class="mon-card mon-metric"><div class="mon-icon mi-gpu">⌁</div><div class="mon-metric-body"><div class="mon-label">GPU</div><div class="mon-value" id="mon-v-gpu">—</div><div class="mon-foot" id="mon-f-gpu">—</div></div></div>
+            </div>
+
+            <div class="mon-two">
+              <div class="mon-card">
+                <div class="mon-card-head"><h4>硬件信息</h4></div>
+                <div class="mon-info" id="mon-hw"><div class="mon-empty">加载中…</div></div>
+              </div>
+              <div class="mon-card">
+                <div class="mon-card-head"><h4>模型与服务</h4><span class="mon-pill" id="mon-pill">运行中</span></div>
+                <div class="mon-info" id="mon-services"><div class="mon-empty">加载中…</div></div>
+              </div>
+            </div>
+
+            <div class="mon-head"><h3>Token 用量统计</h3><button class="mon-btn sm" id="btn-token-refresh" type="button">刷新</button></div>
+            <p class="mon-hint" id="token-updated">LLM 按 token 精确统计（prompt_eval_count/eval_count）· 扩散模型按生成任务计</p>
+            <div class="mon-card" id="token-totals"></div>
+            <div class="mon-card" id="token-daily" style="margin-top:14px"></div>
+            <div class="mon-card" id="token-models" style="margin-top:14px"><div class="mon-empty">加载中…</div></div>
+            <div class="mon-card" id="token-generation" style="margin-top:14px"><div class="mon-empty">加载中…</div></div>
+            <div class="mon-footer">AI Resource Monitor · 本地资源监控面板 · 每 5 秒自动刷新</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <script src="/static/markdown.js"></script>
+  <script src="/static/global-nav.js?v=20261126b"></script>
+  <script src="/static/app.js?v=20261128a"></script>
+  <script src="/static/assets-ui.js"></script>
+  <script src="/static/project-browser.js"></script>
+  <script src="/static/tasks-ui.js?v=20261125n"></script>
+  <script src="/static/batch-ui.js"></script>
+  <script src="/static/generation-ui.js?v=20261129a"></script>
+  <script src="/static/asset-library-ui.js"></script>
+  <script src="/static/ops-ui.js"></script>
+  <script src="/static/monitor-ui.js?v=20261127c"></script>
+  <script src="/static/composer-ui.js?v=20261129a"></script>
+  <script>
+    GlobalNav.mount(document.getElementById("global-nav"));
+    ProjectBrowser.init();
+    TasksUI.init();
+    BatchUI.init();
+    GenerationUI.init();
+    AssetLibraryUI.init();
+    OpsUI.init();
+    MonitorUI.init();
+    ComposerUI.init();
+  </script>
+</body>
+</html>

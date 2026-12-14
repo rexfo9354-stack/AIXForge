@@ -1,0 +1,10 @@
+---
+description: Python 服务端质量规则
+alwaysApply: true
+---
+- 遵循现有风格，避免无关重构。
+- 外部 HTTP、文件、数据库调用必须有超时和异常处理。
+- 配置集中管理，不硬编码路径、端口和密钥。
+- 长任务不得在 FastAPI handler 同步执行。
+- 数据库 schema 变化必须提供迁移。
+- 日志含 request/task/step id，不输出 secret。

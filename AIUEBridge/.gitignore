@@ -1,0 +1,40 @@
+# Unreal Engine
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/*
+!Saved/AIUEBridgeData/
+Saved/AIUEBridgeData/*
+!Saved/AIUEBridgeData/database/
+!Saved/AIUEBridgeData/database/**
+!Saved/AIUEBridgeData/assets/
+!Saved/AIUEBridgeData/assets/**
+Build/
+*.sln
+*.suo
+*.xcodeproj
+*.xcworkspace
+.vs/
+*.VC.db
+*.opensdf
+*.sdf
+*.VC.opendb
+
+# Python (mcp_server)
+mcp_server/.venv/
+mcp_server/.env
+mcp_server/__pycache__/
+mcp_server/_restart_web_tmp.bat
+# Blender 实时桥打包产物（用 scripts/pack_live_addon.py 重新生成）
+mcp_server/adapters/blender/dist/
+**/__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 运行时生成的 UE 内容（可由任务重新生成）
+Content/AIUEBridge/
+Content/Generated/

@@ -1,0 +1,79 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "bride.png"
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "groom.png"
+      }
+    },
+    "3": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "wedding_scene.png"
+      }
+    },
+    "4": {
+      "class_type": "BatchImagesNode",
+      "inputs": {
+        "image0": [
+          "1",
+          0
+        ],
+        "image1": [
+          "2",
+          0
+        ],
+        "image2": [
+          "3",
+          0
+        ]
+      }
+    },
+    "5": {
+      "class_type": "KlingOmniProImageToVideoNode",
+      "inputs": {
+        "model_name": "kling-v3-omni",
+        "prompt": "The bride in red wedding dress and golden crown gently places her smartphone down on the white rose bouquet on the empty golden chair. She and the groom in dark navy suit with red boutonniere both raise crystal champagne glasses together in a toast. They bow their heads slightly toward the empty chair and the white roses - a respectful gesture. A warm soft spotlight focuses on the empty chair and bouquet, creating a gentle glow. In the soft background, blurred guests at other tables rise to their feet one by one, raising their glasses in respect. The camera slowly pulls back from medium close-up to wider shot, revealing the full wedding banquet hall. The entire image gradually fades to pure white at the very end - a gentle dissolve. Reverent, gentle, emotional, hopeful conclusion. No grandmother figure. No text anywhere. Warm cinematic lighting throughout.",
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "reference_images": [
+          "4",
+          0
+        ],
+        "resolution": "1080p",
+        "storyboards": {
+          "key": "disabled",
+          "inputs": {}
+        },
+        "generate_audio": false,
+        "seed": 12345
+      }
+    },
+    "6": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "5",
+          0
+        ],
+        "filename_prefix": "Scene5_Toast",
+        "format": {
+          "key": "mp4",
+          "inputs": {}
+        },
+        "codec": {
+          "key": "h264",
+          "inputs": {
+            "preset": "medium"
+          }
+        }
+      }
+    }
+  }
+}

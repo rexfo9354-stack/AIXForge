@@ -1,0 +1,156 @@
+{
+  "type": "object",
+  "required": [
+    "image"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "image": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ComfyUI input 目录中的主参考图片文件名（单图时自动拆三视角）"
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 6,
+      "description": "多张参考图片文件名（最多 6 张），按顺序送入 BatchImagesNode；省略时等价于单图"
+    },
+    "ss_steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 12,
+      "description": "Pixal3D 结构阶段采样步数；提高可改善几何规则性，但会增加生成时间"
+    },
+    "ss_cfg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20,
+      "default": 7.5,
+      "description": "Pixal3D 结构阶段引导强度；过高容易过拟合噪点，过低形状不够贴近参考图"
+    },
+    "slat_steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 20,
+      "description": "Trellis2 形状 SLat 主阶段采样步数"
+    },
+    "sampler_name": {
+      "type": "string",
+      "enum": ["euler", "heun", "heunpp2", "dpmpp_2m", "uni_pc"],
+      "default": "euler",
+      "description": "各扩散阶段使用的采样器；Heun 更平滑但耗时约翻倍，当前 ComfyUI 不提供 RK4/RK5"
+    },
+    "texture_steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 12,
+      "description": "纹理扩散阶段采样步数"
+    },
+    "target_resolution": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 2048,
+      "default": 1024,
+      "description": "形状上采样体素分辨率"
+    },
+    "texture_size": {
+      "type": "integer",
+      "minimum": 512,
+      "maximum": 8192,
+      "default": 4096,
+      "description": "贴图/UV 分辨率，越高细节越多、显存占用越大"
+    },
+    "remove_background": {
+      "type": "boolean",
+      "default": true,
+      "description": "是否用 birefnet 自动抠掉参考图背景"
+    },
+    "target_face_count": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 5000000,
+      "default": 1537900,
+      "description": "网格简化后的目标面数上限；越大保留细节越多"
+    },
+    "remesh_resolution": {
+      "type": "integer",
+      "minimum": 256,
+      "maximum": 4096,
+      "default": 1332,
+      "description": "重网格化分辨率；越大越能保留薄壁边界，显存和耗时越高"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295,
+      "default": 42,
+      "description": "随机种子（同时控制 4 个采样阶段）"
+    },
+    "filename_prefix": {
+      "type": "string",
+      "default": "3d/ComfyUI",
+      "description": "3D 模型输出文件名前缀"
+    }
+  },
+  "examples": [
+    {
+      "image": "image (8).png",
+      "ss_steps": 12,
+      "ss_cfg": 7.5,
+      "slat_steps": 20,
+      "sampler_name": "euler",
+      "texture_steps": 12,
+      "target_resolution": 1024,
+      "texture_size": 4096,
+      "remove_background": true,
+      "target_face_count": 1537900,
+      "remesh_resolution": 1332,
+      "seed": 42,
+      "filename_prefix": "3d/ComfyUI"
+    }
+  ],
+  "x-comfyui": {
+    "outputs": {
+      "node": "322"
+    },
+    "multi_image": {
+      "param": "images",
+      "batch_node": "326",
+      "input_prefix": "images.image",
+      "first_node": "122",
+      "load_node": {
+        "class_type": "LoadImage",
+        "input": "image"
+      }
+    },
+    "limits": {
+      "formats": [
+        "GLB",
+        "GLTF",
+        "FBX",
+        "OBJ"
+      ]
+    },
+    "dependencies": {
+      "models": [
+        "pixal3d_int8_convrot.safetensors",
+        "trellis_2_shape_vae_bf16.safetensors",
+        "trellis_2_texture_vae_bf16.safetensors",
+        "dino_v3_L_naf_fp32.safetensors",
+        "birefnet.safetensors"
+      ],
+      "custom_nodes": [
+        "trellis2_multi_image.py",
+        "comfy_switch_node"
+      ]
+    }
+  }
+}

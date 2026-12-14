@@ -1,0 +1,9 @@
+---
+description: Unreal Editor 线程安全规则
+alwaysApply: true
+---
+- HTTP/network handler 不得直接访问或修改 UObject。
+- UObject、AssetTools、Editor subsystem 操作必须投递到目标 UE 版本要求的线程。
+- 跨线程传递安全数据，不跨线程持有不安全 UObject 指针。
+- 长操作提供超时、operation_id 和状态查询。
+- HTTP 200 不代表 Editor 业务成功。

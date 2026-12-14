@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "required": ["prompt"],
+  "additionalProperties": false,
+  "properties": {
+    "prompt": {"type": "string"},
+    "negative_prompt": {"type": "string", "default": "blurry, low quality, watermark, deformed hands, extra fingers, text"},
+    "width": {"type": "integer", "minimum": 512, "maximum": 2048, "default": 1024},
+    "height": {"type": "integer", "minimum": 512, "maximum": 2048, "default": 1024},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295, "default": 42},
+    "steps": {"type": "integer", "minimum": 8, "maximum": 60, "default": 30},
+    "cfg": {"type": "number", "minimum": 1, "maximum": 12, "default": 5.5}
+  },
+  "examples": [
+    {
+      "prompt": "RAW photo, portrait of a young Chinese woman, red Chinese wedding dress with gold embroidery, soft studio light, white background, 85mm, high detail",
+      "width": 832,
+      "height": 1216,
+      "steps": 30,
+      "cfg": 5.5
+    }
+  ],
+  "x-comfyui": {
+    "mapping": {
+      "prompt": {"node": "2", "input": "text"},
+      "negative_prompt": {"node": "3", "input": "text"},
+      "width": {"node": "4", "input": "width"},
+      "height": {"node": "4", "input": "height"},
+      "seed": {"node": "5", "input": "seed"},
+      "steps": {"node": "5", "input": "steps"},
+      "cfg": {"node": "5", "input": "cfg"}
+    },
+    "outputs": {"node": "7"},
+    "limits": {"max_width": 2048, "max_height": 2048, "formats": ["PNG"]},
+    "dependencies": {
+      "models": ["RealVisXL_V5.0_fp16.safetensors"],
+      "custom_nodes": []
+    }
+  }
+}

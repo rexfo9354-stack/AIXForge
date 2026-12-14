@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>系统设置 - AI短剧制作平台</title>
+<link rel="stylesheet" href="/static/studio/drama_pages/drama-shell.css"></head><body data-drama-page="settings">
+<template id="drama-page-template"><div class="page-intro"><div><div class="eyebrow">平台管理 / 系统设置</div><h1>配置你的创作工作环境</h1><p>管理平台基础偏好、默认生成参数、用户权限和模型服务连接。</p></div><div class="actions"><button class="secondary" onclick="toast('已保存当前页面')">保存</button></div></div>
+<div class="tabs"><button class="active" onclick="setTab(this)">基础设置</button><button class="" onclick="setTab(this)">模型管理</button><button class="" onclick="setTab(this)">用户管理</button><button class="" onclick="setTab(this)">团队管理</button><button class="" onclick="setTab(this)">系统日志</button></div>
+
+<div class="settings-layout"><aside class="settings-nav"><h3>设置目录</h3><button class="setting-link active">⚙ 基础设置</button><button class="setting-link">✦ 模型管理</button><button class="setting-link">♙ 用户管理</button><button class="setting-link">♧ 团队管理</button><button class="setting-link">▤ 系统日志</button><button class="setting-link">🔐 安全设置</button></aside>
+<div class="settings-main"><div class="panel"><div class="section-head"><div><h3>平台基础信息</h3><p>设置平台名称和默认工作方式</p></div></div><div class="settings-row"><div><b>平台名称</b><small>显示在导航栏和浏览器标题中</small></div><input value="AI 短剧制作平台"></div><div class="settings-row"><div><b>默认工作模式</b><small>新用户进入平台时使用的界面模式</small></div><select><option>新手模式</option><option>专业模式</option></select></div><div class="settings-row"><div><b>界面主题</b><small>选择适合工作环境的主题</small></div><div class="segmented"><button class="active">深色</button><button>浅色</button><button>跟随系统</button></div></div><div class="settings-row"><div><b>默认视频比例</b><small>新建项目时优先使用的画面比例</small></div><select><option>16:9 横屏</option><option>9:16 竖屏</option><option>1:1 方形</option></select></div><div class="settings-row"><div><b>默认输出分辨率</b><small>生成任务的默认清晰度</small></div><select><option>1080P</option><option>720P</option><option>4K（视模型支持情况）</option></select></div><div class="settings-row"><div><b>自动保存</b><small>编辑内容时自动保存修改</small></div><input type="checkbox" checked></div><button class="primary" onclick="toast('设置已保存')">保存设置</button></div>
+<div class="panel"><div class="section-head"><div><h3>模型服务概况</h3><p>查看已配置的 AI 服务连接状态</p></div><button class="secondary">管理模型 →</button></div><div class="model-row"><span class="model-logo">✦</span><div><b>图片生成模型</b><small>默认模型 · 已配置</small></div><span class="pill green">已连接</span></div><div class="model-row"><span class="model-logo">▶</span><div><b>视频生成模型</b><small>默认模型 · 已配置</small></div><span class="pill green">已连接</span></div><div class="model-row"><span class="model-logo">♫</span><div><b>音频生成模型</b><small>尚未配置备用模型</small></div><span class="pill yellow">需检查</span></div></div>
+<div class="panel"><div class="section-head"><div><h3>账号与安全</h3><p>管理当前账号的安全信息</p></div></div><div class="settings-row"><div><b>登录账号</b><small>当前登录用户</small></div><span>管理员</span></div><div class="settings-row"><div><b>登录保护</b><small>管理密码和登录验证方式</small></div><button class="secondary">安全设置</button></div></div>
+</div></div>
+
+</template>
+
+<script src="/static/studio/drama_pages/drama-components.js"></script>
+<script>DramaApp.mount('settings');</script>
+<script src="/static/studio/drama_pages/drama-nav.js"></script>
+</body></html>

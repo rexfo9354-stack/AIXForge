@@ -1,0 +1,29 @@
+subject_definitions: |
+将 <Picture 1> 中身着红金婚服、精致盘发、佩戴珍珠耳环的新娘，定义为 <Subject 1>。
+将 <Picture 2> 定义为手机显示的"亲人纪念"留言界面。
+将 <Picture 3> 定义为手机显示的"荣掌柜"通话拨打界面。
+summary: |
+婚礼前夕，新娘 <Subject 1> 在化妆间看着手机里的旧留言，犹豫后按下了拨号键，电话接通的那一刻，她强忍着情绪向20年未见的闺蜜开口。
+retention_analysis: |
+<Subject 1> (appears in [Shot 1], [Shot 2]): fully_preserved
+<Picture 1>: fully_preserved
+<Picture 2>: fully_preserved
+<Picture 3>: fully_preserved
+detailed_description: |
+实拍电影风格，室内，暖黄氛围光，带有轻微复古胶片颗粒感。
+[Shot 1] 0-3秒：
+主观视角（POV），中近景。一只手握着手机，手机屏幕清晰显示 <Picture 2> 的暗色界面。
+大拇指在屏幕上轻轻滑动，随后点击通话按钮，屏幕瞬间切换至 <Picture 3> 的拨打界面。
+镜头从手机屏幕特写，缓慢拉开并聚焦到坐在化妆镜前的 <Subject 1> 身上。
+[Shot 2] 4-8秒：
+近景。保持 <Subject 1> 的妆容、红金婚服和身份完全一致。
+<Subject 1> 将手机贴在耳边，眼神中闪过一丝忐忑。
+电话接通，她原本低垂的眼眸瞬间睁大，眼眶迅速泛红，一滴眼泪在眼眶里打转，但强忍着没有掉下来。
+<Subject 1> 声音微哑，带着不敢确信的试探，轻声说：<d>"喂……阿悦，是你吗？"</d>
+听到回答后，她紧绷的肩膀放松，嘴角露出一抹释然的微笑。
+overall_soundscape: |
+极其安静的室内空间底噪。
+手指摩擦手机屏幕的微弱"沙沙"声，点击屏幕的清脆"咔哒"声。
+电话拨出时沉闷的"嘟——嘟——"等待音，以及最后接通时的短促提示音。
+non_diegetic_music: |
+极简的钢琴单音，缓慢、悲伤且带有思念感，音量极轻，不覆盖音效和对白。

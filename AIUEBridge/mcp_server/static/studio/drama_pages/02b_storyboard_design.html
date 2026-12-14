@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分镜设计 - AI短剧制作平台</title>
+<link rel="stylesheet" href="/static/studio/drama_pages/drama-shell.css">
+<link rel="stylesheet" href="/static/studio/drama_pages/storyboard-design.css?v=20261128a">
+</head><body data-drama-page="storyboard">
+<template id="drama-page-template">
+<div class="sb-page">
+  <div class="page-intro">
+    <div>
+      <div class="eyebrow">内容创作 / 分镜设计</div>
+      <h1>分镜设计</h1>
+      <p>把剧本变成可视化镜头。AI 先帮你安排，觉得不合适再逐个修改。</p>
+    </div>
+    <div class="sb-head-actions">
+      <div class="sb-mode">
+        <button type="button" class="active" id="sb-beginner-mode">新手模式</button>
+        <button type="button" id="sb-pro-mode">专业模式</button>
+      </div>
+      <button type="button" class="sb-btn" id="sb-save-all">保存分镜</button>
+      <button type="button" class="sb-btn primary" id="sb-export">导出分镜</button>
+    </div>
+  </div>
+
+  <div class="sb-steps">
+    <div class="sb-step done"><b>✓</b>导入剧本</div>
+    <div class="sb-step-line"></div>
+    <div class="sb-step active"><b>2</b>检查分镜</div>
+    <div class="sb-step-line"></div>
+    <div class="sb-step"><b>3</b>生成画面</div>
+  </div>
+
+  <div class="sb-workspace">
+    <section class="sb-left">
+      <section class="sb-panel">
+        <div class="sb-panel-head"><strong>① 剧本内容</strong><span class="sb-hint">先告诉 AI 这一段发生了什么</span></div>
+        <div class="sb-body">
+          <div class="sb-script-top">
+            <span>当前剧集：<b>第 1 集 · 雪中的相遇</b></span>
+            <span><span class="sb-pill green">已识别 1 个场景</span><span class="sb-pill">空镜场景</span></span>
+          </div>
+          <textarea class="sb-textarea" id="sb-script-input">清晨，京都大雪纷飞。镜头沿着积雪覆盖的有轨电车轨道望去，一辆奶油白与墨绿色的复古电车缓缓驶入站台。木质屋檐、日式贩卖机和远处的五重塔隐约可见，雪花在冷色晨光中飘落。</textarea>
+          <div class="sb-script-foot">
+            <span>小提示：不需要写摄影术语，描述故事发生的事情就可以。</span>
+            <span id="sb-script-count">约 92 字</span>
+          </div>
+          <div class="sb-row-end">
+            <button type="button" class="sb-btn small" id="sb-example-btn">填入示例剧本</button>
+            <button type="button" class="sb-btn primary" id="sb-generate-btn">✦ AI 帮我拆分镜头</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sb-panel">
+        <div class="sb-toolbar">
+          <div class="sb-tabs">
+            <button type="button" class="sb-tab active" data-filter="all">全部镜头 <span id="sb-all-count">4</span></button>
+            <button type="button" class="sb-tab" data-filter="selected">待确认 <span id="sb-todo-count">1</span></button>
+          </div>
+          <div class="sb-tools">
+            <select class="sb-select" id="sb-sort-select">
+              <option value="default">按镜头顺序</option>
+              <option value="duration">按时长排序</option>
+            </select>
+            <button type="button" class="sb-btn small" id="sb-add-shot">＋ 添加镜头</button>
+          </div>
+        </div>
+        <div class="sb-grid" id="sb-shot-grid"></div>
+      </section>
+
+      <section class="sb-panel">
+        <div class="sb-panel-head"><strong>镜头时间线</strong><span class="sb-hint">自动汇总每个镜头的时长</span></div>
+        <div class="sb-timeline-body">
+          <div class="sb-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div>
+          <div class="sb-track" id="sb-timeline-track"></div>
+          <div class="sb-total" id="sb-total-time"></div>
+        </div>
+      </section>
+    </section>
+
+    <aside class="sb-panel sb-inspector">
+      <div class="sb-panel-head"><strong>② 镜头编辑助手</strong><span class="sb-hint" id="sb-selected-label">镜头 01</span></div>
+      <div class="sb-inspector-body">
+        <div class="sb-preview" id="sb-preview"></div>
+        <div class="sb-field">
+          <label class="sb-field-label">这个镜头拍什么？ <small>用自己的话描述即可</small></label>
+          <textarea class="sb-textarea" id="sb-edit-desc"></textarea>
+        </div>
+        <div class="sb-field-row">
+          <div class="sb-field">
+            <label class="sb-field-label">画面时长</label>
+            <select class="sb-select" id="sb-edit-duration">
+              <option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option>
+            </select>
+          </div>
+          <div class="sb-field">
+            <label class="sb-field-label">画面感觉</label>
+            <select class="sb-select" id="sb-edit-mood">
+              <option>电影感</option><option>温暖治愈</option><option>紧张悬疑</option><option>浪漫唯美</option><option>纪实自然</option>
+            </select>
+          </div>
+        </div>
+        <div class="sb-field">
+          <label class="sb-field-label">镜头怎么移动？</label>
+          <select class="sb-select" id="sb-edit-move">
+            <option>固定镜头（画面不移动）</option>
+            <option>缓慢推进（逐渐靠近）</option>
+            <option>缓慢拉远（逐渐远离）</option>
+            <option>横向移动（从左向右）</option>
+            <option>跟随主体移动</option>
+            <option>AI 自动安排</option>
+          </select>
+        </div>
+        <div class="sb-tip" id="sb-beginner-tip">AI 已为你安排了适合这个画面的拍摄方式。你可以直接保存，也可以用日常语言修改画面描述。</div>
+        <details class="sb-advanced" id="sb-advanced-settings">
+          <summary>高级设置 · 专业摄影参数</summary>
+          <div style="padding-top:12px">
+            <div class="sb-field-row">
+              <div class="sb-field">
+                <label class="sb-field-label">景别</label>
+                <select class="sb-select" id="sb-edit-shot-size">
+                  <option>远景</option><option selected>全景</option><option>中景</option><option>近景</option><option>特写</option>
+                </select>
+              </div>
+              <div class="sb-field">
+                <label class="sb-field-label">运镜速度</label>
+                <select class="sb-select" id="sb-edit-speed">
+                  <option>极慢</option><option selected>缓慢</option><option>正常</option><option>快速</option>
+                </select>
+              </div>
+            </div>
+            <div class="sb-field">
+              <label class="sb-field-label">AI 画面提示词</label>
+              <textarea class="sb-textarea" id="sb-edit-prompt"></textarea>
+            </div>
+            <div class="sb-field-row">
+              <div class="sb-field">
+                <label class="sb-field-label">镜头编号</label>
+                <input class="sb-input" id="sb-edit-code" value="SH-001">
+              </div>
+              <div class="sb-field">
+                <label class="sb-field-label">画面比例</label>
+                <select class="sb-select" id="sb-ratio">
+                  <option>16:9</option><option>9:16</option><option>1:1</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </details>
+        <div class="sb-actions">
+          <button type="button" class="sb-btn" id="sb-regen-one">重新生成画面</button>
+          <button type="button" class="sb-btn primary" id="sb-apply-edit">保存修改</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+</template>
+
+<div class="sb-modal-mask" id="sb-modal-mask">
+  <div class="sb-modal">
+    <h3>添加一个镜头</h3>
+    <p>简单描述这个镜头里会看到什么，其他设置可以稍后再调整。</p>
+    <div class="sb-field">
+      <label class="sb-field-label">镜头名称</label>
+      <input class="sb-input" id="sb-new-title" placeholder="例如：电车缓缓驶入站台">
+    </div>
+    <div class="sb-field">
+      <label class="sb-field-label">画面描述</label>
+      <textarea class="sb-textarea" id="sb-new-desc" placeholder="例如：复古电车从雪幕中缓缓驶来……"></textarea>
+    </div>
+    <div class="sb-modal-actions">
+      <button type="button" class="sb-btn" id="sb-cancel-modal">取消</button>
+      <button type="button" class="sb-btn primary" id="sb-confirm-add">添加镜头</button>
+    </div>
+  </div>
+</div>
+<div class="sb-toast" id="sb-toast"></div>
+
+<script src="/static/studio/drama_pages/drama-components.js"></script>
+<script>DramaApp.mount('storyboard');</script>
+<script src="/static/studio/drama_pages/drama-nav.js"></script>
+<script src="/static/studio/drama_pages/storyboard-ui.js?v=20261128a"></script>
+</body></html>

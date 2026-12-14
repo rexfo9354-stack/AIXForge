@@ -1,0 +1,48 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "bride.png"
+    }
+  },
+  "2": {
+    "class_type": "KlingOmniProImageToVideoNode",
+    "inputs": {
+      "model_name": "kling-v3-omni",
+      "prompt": "Extreme close-up side profile of beautiful Chinese bride in red wedding dress with golden floral crown. Eyes slightly reddened, on verge of tears. Background completely blurred in bokeh. She picks up smartphone with trembling fingers. Phone screen lights up casting soft blue glow on her cheek. From edge of frame, groom's gentle hand reaches in and covers hers. He nods softly behind her. Her thumb hovers then presses dial button. Warm soft side lighting. Cinematic shallow depth of field, intimate emotional tension. No text on phone screen, no contact names.",
+      "aspect_ratio": "16:9",
+      "duration": 10,
+      "reference_images": [
+        "1",
+        0
+      ],
+      "resolution": "1080p",
+      "storyboards": {
+        "key": "disabled",
+        "inputs": {}
+      },
+      "generate_audio": false,
+      "seed": 12345
+    }
+  },
+  "3": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ],
+      "filename_prefix": "Scene2_Dial",
+      "format": {
+        "key": "mp4",
+        "inputs": {}
+      },
+      "codec": {
+        "key": "h264",
+        "inputs": {
+          "preset": "medium"
+        }
+      }
+    }
+  }
+}

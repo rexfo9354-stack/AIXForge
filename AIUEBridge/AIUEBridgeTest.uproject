@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.3",
+	"Category": "",
+	"Description": "Test project for AIUEBridge plugin development",
+	"Modules": [
+		{
+			"Name": "AIUEBridgeTest",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "AIUEBridge",
+			"Enabled": true
+		}
+	]
+}

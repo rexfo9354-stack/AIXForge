@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "purpose": "多参考图换背景（Qwen-Image-Edit 2511）独立工作流：参考图数量不设上限，按实际上传张数接入",
+  "locked_at": "2026-11-29T00:00:00+08:00",
+  "workflow_id": "img2img_bg_replace_multi",
+  "locked_version": 1,
+  "status": "STATIC_VALIDATED",
+  "template_files": {
+    "workflow": "workflows/comfyui/img2img_bg_replace_multi.json",
+    "schema": "workflows/comfyui/img2img_bg_replace_multi.schema.json"
+  },
+  "hashes": {
+    "workflow_json_sha256": "0d8627f97a59f0c8544862fcf906eed08929b9a6664da5ec19cc5a99b90f7818",
+    "schema_json_sha256": "dccec845c3db709ec9f500a0a435f9ba679b531ef1e2560d9c3c40403b1d4c6a"
+  },
+  "baseline": {
+    "workflow_id": "img2img_bg_replace",
+    "workflow_json_sha256": "c90a0b7c469b3c867f45dfae210c896b3cd38824ad69c24c8f3358ab79c8cd1f",
+    "schema_json_sha256": "8dae0f7f55ed846b418ffbd2942b3081accaa4db61986573b0b30b08e1b09817",
+    "lock_json_sha256": "9ac7e579c2a66f24ab186005ac9d55c46cba9e2d292f3230c5f2320c3ab66b3a"
+  },
+  "backend_binding": {
+    "module": "api/v1/generate.py",
+    "mode": "img2img_bg_replace_multi",
+    "label": "换背景 · 多图",
+    "asset_type": "IMAGE",
+    "resource_class": "GPU_HEAVY"
+  },
+  "frontend_binding": {
+    "composer_mode": "bgeditMulti",
+    "composer_model": "qwenImageEditMulti",
+    "reference_images": "generation-ui.js 在 schema.properties.images 存在时提交创作框全部图片；无 maxItems 时不截断"
+  },
+  "comfyui_chain": {
+    "format": "ComfyUI API prompt（节点 id -> {class_type, inputs}）",
+    "static_nodes": "1 LoadImage -> 2 FluxKontextImageScale -> 3 UNETLoader -> 4 CLIPLoader -> 5 VAELoader -> 6 ModelSamplingAuraFlow(3.1) -> 7 CFGNorm(1) -> 8 LoraLoaderModelOnly -> 9/10 TextEncodeQwenImageEditPlus -> 11 VAEEncode -> 12 KSampler -> 13 VAEDecode -> 14 SaveImage",
+    "dynamic_nodes": "第 2..N 张图各生成 1 个 LoadImage(930001,930003,...) + 1 个 ImageBatch(930002,930004,...)，串成单个 IMAGE batch 后接 9.image1 与 10.image1；1 张图时完全沿用基线接线",
+    "why": "TextEncodeQwenImageEditPlus 只有 image1/image2/image3 三个 socket；用 ImageBatch 链把图片拼成 batch 可让文本编码器与参考 latent 同时接收所有图片，且不套用 ComfyUI Autogrow 的 socket 上限"
+  },
+  "parameters": {
+    "required": ["images", "prompt"],
+    "mapping": {
+      "images": "1.image + 930001.. ImageBatch 链，最终接 9.image1 / 10.image1",
+      "prompt": "9.prompt",
+      "negative_prompt": "10.prompt",
+      "seed": "12.seed",
+      "steps": "12.steps",
+      "cfg": "12.cfg"
+    },
+    "images_limit": "无上限：schema 不声明 maxItems，创作框在多图模式下也不套用 6 张上限"
+  },
+  "dependencies": {
+    "models": [
+      "qwen_image_edit_2511_fp8mixed.safetensors",
+      "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "qwen_image_vae.safetensors",
+      "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
+    ],
+    "custom_nodes": [],
+    "comfyui_version": "0.42.0"
+  },
+  "registration": {
+    "performed": true,
+    "via": "POST /api/v1/workflows",
+    "workflow_id": "img2img_bg_replace_multi",
+    "version": 1,
+    "enabled": true,
+    "is_default": false,
+    "checksum": "0d8627f97a59f0c8544862fcf906eed08929b9a6664da5ec19cc5a99b90f7818",
+    "schema_hash": "dccec845c3db709ec9f500a0a435f9ba679b531ef1e2560d9c3c40403b1d4c6a",
+    "validated_at": "2026-11-29T06:11:44.383605+00:00",
+    "note": "只新增独立工作流行；未改任何生产指针、默认工作流或基线工作流"
+  },
+  "dry_run": {
+    "validator": "AIUEBridge/mcp_server/scripts/validate_img2img_bg_replace_multi.py",
+    "command": "python AIUEBridge/mcp_server/scripts/validate_img2img_bg_replace_multi.py --object-info-url http://127.0.0.1:8188/object_info",
+    "result": "PASSED",
+    "image_counts_checked": [1, 2, 7],
+    "database_writes": 0,
+    "submission_performed": false
+  },
+  "safety": {
+    "baseline_modified": false,
+    "production_pointer_changed": false,
+    "frontend_default_workflow_changed": false,
+    "database_writes": 0,
+    "generation_submitted": false
+  },
+  "recheck_commands": [
+    "curl -sS http://127.0.0.1:8080/api/v1/generate/modes",
+    "curl -sS http://127.0.0.1:8080/api/v1/workflows/img2img_bg_replace_multi",
+    "curl -sS -X POST http://127.0.0.1:8080/api/v1/workflows/img2img_bg_replace_multi/validate",
+    "sha256sum workflows/comfyui/img2img_bg_replace_multi.json workflows/comfyui/img2img_bg_replace_multi.schema.json"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "1": {
+    "class_type": "KlingOmniProImageToVideoNode",
+    "inputs": {
+      "model_name": "kling-v3-omni",
+      "prompt": "The bride gently places her smartphone next to the white roses on the empty golden chair. She and the groom raise champagne glasses together. They bow slightly toward the empty chair and the white roses. A warm spotlight falls on the empty chair and bouquet. In the background, blurred guests rise to their feet, glasses raised. The camera slowly pulls back from medium close-up to wider shot. The image gradually fades to pure white at the end. Reverent, gentle, emotional conclusion. No grandmother figure. No text on phone screen. Cinematic wedding banquet atmosphere. Soft warm lighting throughout.",
+      "aspect_ratio": "16:9",
+      "duration": 10,
+      "reference_images": [
+        "bride.png",
+        "groom.png",
+        "wedding_scene.png"
+      ],
+      "resolution": "1080p",
+      "storyboards": "disabled",
+      "generate_audio": false,
+      "seed": 356246
+    }
+  },
+  "2": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "Scene5_Toast",
+      "format": "video/h264-mp4",
+      "pix_fmt": "none",
+      "crf": 1,
+      "save_metadata": false,
+      "video": [
+        "1",
+        0
+      ]
+    }
+  }
+}

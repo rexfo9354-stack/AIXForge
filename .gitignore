@@ -1,0 +1,39 @@
+# 密钥不入库。
+**/.env
+!**/.env.example
+
+# ComfyUI 权重单文件超过 GitHub 100MB 限制，清单见 GITHUB_TOO_LARGE.txt。
+ComfyUI-master/models/**/*.safetensors
+ComfyUI-master/models/**/*.ckpt
+ComfyUI-master/models/**/*.pt
+ComfyUI-master/models/**/*.pth
+ComfyUI-master/models/**/*.bin
+ComfyUI-master/models/**/*.onnx
+ComfyUI-master/models/**/*.gguf
+ComfyUI-master/**/*.qkdownloading
+ComfyUI-master/**/__pycache__/
+ComfyUI-master/**/*.pyc
+
+# 本机安装包和临时目录。
+blender-5.2.5/
+blender-5.2.5.zip
+_backup/
+_edge_tmp*/
+_shots/
+.pytest_cache/
+.vs/
+
+# UE 工程本地数据：资产库 .glb、aiuebridge.db、日志、ComfyUI 模型缓存（约 7.4GB）。
+AIUEBridge/Saved/
+AIUEBridge/Intermediate/
+AIUEBridge/Binaries/
+AIUEBridge/DerivedDataCache/
+AIUEBridge_Studio/Saved/
+
+# three.js 上游源码副本与压缩包（约 900MB），按需从上游获取。
+AIUEBridge_Studio/three.js-r186/
+AIUEBridge_Studio/three.js-r186.zip
+
+# Python 缓存。
+__pycache__/
+*.pyc

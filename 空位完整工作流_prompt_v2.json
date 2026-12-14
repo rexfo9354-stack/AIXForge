@@ -1,0 +1,885 @@
+{
+  "prompt": {
+    "2": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "MiniMax\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "3": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ],
+        "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+        "strength_model": 0.75
+      }
+    },
+    "4": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
+        "device": "default"
+      }
+    },
+    "5": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "MiniMax\\minimax_h3_video_vae_fp16.safetensors"
+      }
+    },
+    "6": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "MiniMax\\minimax_h3_audio_vae_fp32.safetensors"
+      }
+    },
+    "7": {
+      "class_type": "ResolutionSelector",
+      "inputs": {
+        "aspect_ratio": "16:9 (Widescreen)",
+        "megapixels": 0.4,
+        "multiple": 32
+      }
+    },
+    "8": {
+      "class_type": "PrimitiveFloat",
+      "inputs": {
+        "value": 8
+      }
+    },
+    "9": {
+      "class_type": "ComfyMathExpression",
+      "inputs": {
+        "values.a": [
+          "8",
+          0
+        ],
+        "values.b": "max(5,round(a*24))+(5-(max(5, round(a * 24))%17))%17"
+      }
+    },
+    "1010": {
+      "class_type": "LoadImage",
+      "inputs": {}
+    },
+    "1011": {
+      "class_type": "LoadImage",
+      "inputs": {}
+    },
+    "1012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "prompt": "subject_definitions:\n<Subject 1> is the bride, a Chinese woman in her late twenties wearing a red Chinese wedding dress with gold embroidery and a gold flower crown, red lips, eyes lowered; her manner is quiet and restrained.\n<Subject 2> is the groom, a Chinese man in his early thirties with short black hair, a navy blue suit, a burgundy tie and a small red rose boutonniere; his smile is warm but stops halfway.\n<Subject 3> is the empty gold banquet chair at the head table, with a small bouquet of white roses resting on its back; no one sits on it. It is the emotional anchor of the film.\n<Subject 4> is a dark grey smartphone standing in a small holder on the table, its screen tilted away from the camera so that no text or icons are ever readable.\n<Subject 5> is the head table in <Picture 1>: a deep red tablecloth, gold banquet chairs, white roses, warm chandelier light, and blurred wedding guests in the far background.\n\nsummary:\n[reference generation] The opening eight seconds of a 40-second restrained Chinese wedding drama about an empty seat kept for the bride's grandmother. A medium shot holds the groom, the bride and the empty chair, then the camera slowly pushes in until only the empty chair and the white roses remain. The people, the chair and the table setting come from <Picture 1> and <Picture 2>.\n\nretention_analysis:\n<Subject 1>: fully_preserved - the same red embroidered wedding dress, gold flower crown and lowered eyes.\n<Subject 2>: fully_preserved - the same navy suit, burgundy tie and red rose boutonniere.\n<Subject 3>: fully_preserved - the same gold chair with the same white roses on its back.\n<Subject 4>: fully_preserved - the same dark grey phone in the same holder, its screen never readable.\n<Subject 5>: fully_preserved - the same deep red tablecloth, gold chairs and warm chandeliers.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, warm low-key wedding banquet interior, 35mm look, shallow depth of field. At 00:00 the camera holds a medium shot: <Subject 2> sits at the head of the table of <Subject 5>, <Subject 1> stands just behind and beside him in her red dress, and <Subject 3> stands empty beside them with white roses on its back and <Subject 4> on the table before it. Guests are soft bokeh behind. <Subject 1> keeps her eyes lowered and her lips closed; <Subject 2>'s smile slowly fades, his lips staying closed. The camera pushes in with small amplitude at slow speed, gliding past the two of them until the frame settles on <Subject 3> and the white roses, leaving the couple soft and out of focus at the edge of frame. A muffled master of ceremonies (S2) speaks off-screen in Mandarin: <d>[Chinese] 各位亲友，稍等 —— 主桌这个空位，是留给谁的呀？</d> No one answers. No text, no captions, no readable screen content anywhere.\n\noverall_soundscape:\nWarm banquet room tone: low chatter, glass and cutlery touches, a distant chair scrape. The master of ceremonies' voice arrives slightly muffled and reverberant, as if from a PA speaker across the hall.\n\nnon_diegetic_music:\nA single low piano note enters at 00:02 and repeats at wide intervals; a quiet sustained cello tone fades in beneath the final push and holds to the end.",
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_image_size": 864,
+        "ref_images.ref_image_0": [
+          "1010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "1011",
+          0
+        ]
+      }
+    },
+    "1013": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 861234507921,
+        "control_after_generate": "fixed"
+      }
+    },
+    "1014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "1012",
+          0
+        ]
+      }
+    },
+    "1015": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "res_multistep"
+      }
+    },
+    "1016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ],
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0
+      }
+    },
+    "1017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "1013",
+          0
+        ],
+        "guider": [
+          "1014",
+          0
+        ],
+        "sampler": [
+          "1015",
+          0
+        ],
+        "sigmas": [
+          "1016",
+          0
+        ],
+        "latent_image": [
+          "1012",
+          1
+        ]
+      }
+    },
+    "1018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "1017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "1019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "1017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "1020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "1018",
+          0
+        ],
+        "audio": [
+          "1019",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8
+      }
+    },
+    "1021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "1020",
+          0
+        ],
+        "filename_prefix": "空位40s/段1",
+        "format": "auto",
+        "codec": "auto"
+      }
+    },
+    "2010": {
+      "class_type": "LoadImage",
+      "inputs": {}
+    },
+    "2011": {
+      "class_type": "LoadImage",
+      "inputs": {}
+    },
+    "2012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "prompt": "subject_definitions:\n<Subject 1> is the bride, a Chinese woman in her late twenties wearing a red Chinese wedding dress with gold embroidery and a gold flower crown, red lips, eyes lowered and rimmed red as if she has been holding back tears.\n<Subject 2> is the groom, a Chinese man in his early thirties with short black hair, a navy blue suit, a burgundy tie and a small red rose boutonniere.\n<Subject 4> is a dark grey smartphone held upright in <Subject 1>'s hand; its screen glows warm but shows no readable text, no icons and no contact photos.\n<Subject 5> is the blurred wedding banquet background: warm chandelier bokeh, soft red and gold highlights, no recognizable faces.\n\nsummary:\n[reference generation] The second eight seconds: a bride in red holds a phone at the head table while her groom covers her hand and nods; she presses dial, and the film cuts to the glowing screen. All identity comes from <Picture 1> and <Picture 2>.\n\nretention_analysis:\n<Subject 1>: fully_preserved - the same red embroidered dress, gold flower crown, and red-rimmed lowered eyes.\n<Subject 2>: fully_preserved - the same navy suit, burgundy tie and rose boutonniere.\n<Subject 4>: fully_preserved - the same dark grey handset, its screen never readable.\n\ndetailed_description:\n[Shot 1] At 00:00 a profile close-up frames <Subject 1>, shallow depth of field, the banquet behind her falling into complete warm blur. She raises <Subject 4> and looks down at it, her eyes rimmed red, her lips barely moving. A hand in a navy sleeve enters from frame right: <Subject 2> lays his hand over the back of hers and gives one small, steady nod. Her thumb presses the screen once. The camera holds almost still, only the faintest drift, and the warm chandelier light slides across her cheek.\n[Shot 2] At 00:04.500 the image cuts to an extreme close-up of the phone screen of <Subject 4>: a soft warm glow, a faint reflection of her face sliding across the glass, and a single slow pulse of light. There is no readable text, no dial pad digits, no avatar and no interface copy - only glow, reflection and bokeh. The camera tilts down with small amplitude at slow speed across the glass.\nThe bride (S1) whispers in Mandarin: <d>[Chinese] 留给外婆的。</d> The groom (S2) answers quietly: <d>[Chinese] 打给她。</d>\n\noverall_soundscape:\nA soft banquet murmur sits far behind a close, intimate room tone. Her breath is audible once; the phone gives a tiny vibration and a faint connection tone.\n\nnon_diegetic_music:\nA sparse piano figure continues from the previous segment, thinning to two held notes under the screen close-up.",
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_image_size": 864,
+        "ref_images.ref_image_0": [
+          "2010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "2011",
+          0
+        ]
+      }
+    },
+    "2013": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 861234507922,
+        "control_after_generate": "fixed"
+      }
+    },
+    "2014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "2012",
+          0
+        ]
+      }
+    },
+    "2015": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "res_multistep"
+      }
+    },
+    "2016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ],
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0
+      }
+    },
+    "2017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "2013",
+          0
+        ],
+        "guider": [
+          "2014",
+          0
+        ],
+        "sampler": [
+          "2015",
+          0
+        ],
+        "sigmas": [
+          "2016",
+          0
+        ],
+        "latent_image": [
+          "2012",
+          1
+        ]
+      }
+    },
+    "2018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "2017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "2019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "2017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "2020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "2018",
+          0
+        ],
+        "audio": [
+          "2019",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8
+      }
+    },
+    "2021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "2020",
+          0
+        ],
+        "filename_prefix": "空位40s/段2",
+        "format": "auto",
+        "codec": "auto"
+      }
+    },
+    "3010": {
+      "class_type": "LoadImage",
+      "inputs": {}
+    },
+    "3011": {
+      "class_type": "LoadImage",
+      "inputs": {}
+    },
+    "3012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "prompt": "subject_definitions:\n<Subject 1> is the bride, a Chinese woman in her late twenties in a red Chinese wedding dress with gold embroidery and a gold flower crown; only a sliver of her red skirt and then her profile appear.\n<Subject 3> is the empty gold banquet chair with a small bouquet of white roses resting on its back.\n<Subject 4> is a dark grey smartphone standing in a small holder on the red tablecloth, screen tilted away from camera, never readable.\n<Subject 5> is the head table: deep red tablecloth, gold chairs, white roses, warm chandelier light, blurred guests far behind.\n\nsummary:\n[reference generation] The third eight seconds: a low-angle close shot of the empty chair and the phone in its holder; the phone vibrates, white petals tremble, the camera drifts sideways and settles on the bride's profile. Setting comes from <Picture 1> and <Picture 2>.\n\nretention_analysis:\n<Subject 1>: fully_preserved - the same red dress, gold flower crown and restrained expression.\n<Subject 3>: fully_preserved - the same gold chair and the same white roses.\n<Subject 4>: fully_preserved - the same dark grey phone in the same holder.\n<Subject 5>: fully_preserved - the same red tablecloth, gold chairs and warm light.\n\ndetailed_description:\n[Shot 1] At 00:00 a low-angle close shot frames <Subject 3> against the warm chandelier light, the white roses on its back slightly soft in the foreground. <Subject 4> stands in its holder on the red tablecloth at the bottom of frame. A sliver of <Subject 1>'s red embroidered skirt enters at the left edge. The phone begins to vibrate: a small, fast tremor that travels into the tablecloth. The white rose petals tremble in answer. The camera drifts laterally with a light handheld feel at slow speed, passes the chair, and settles on the profile of <Subject 1> at the edge of the table, her eyes lowered, her jaw tight, lips closed. She bites her lower lip once and holds back tears. No readable screen content, no text anywhere.\nThe bride whispers in Mandarin, half under her breath: <d>[Chinese] 外婆，接电话啊。</d>\n\noverall_soundscape:\nA phone ringtone plays, thin and close, slightly muffled by the tablecloth. Under it: the soft buzz of the vibration against wood, a faint banquet murmur far away, and one held breath.\n\nnon_diegetic_music:\nThe cello drops away entirely. Only a very quiet high sustained tone remains under the ringtone, leaving the scene bare and suspended.",
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_image_size": 864,
+        "ref_images.ref_image_0": [
+          "3010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "3011",
+          0
+        ]
+      }
+    },
+    "3013": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 861234507923,
+        "control_after_generate": "fixed"
+      }
+    },
+    "3014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "3012",
+          0
+        ]
+      }
+    },
+    "3015": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "res_multistep"
+      }
+    },
+    "3016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ],
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0
+      }
+    },
+    "3017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "3013",
+          0
+        ],
+        "guider": [
+          "3014",
+          0
+        ],
+        "sampler": [
+          "3015",
+          0
+        ],
+        "sigmas": [
+          "3016",
+          0
+        ],
+        "latent_image": [
+          "3012",
+          1
+        ]
+      }
+    },
+    "3018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "3017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "3019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "3017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "3020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "3018",
+          0
+        ],
+        "audio": [
+          "3019",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8
+      }
+    },
+    "3021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "3020",
+          0
+        ],
+        "filename_prefix": "空位40s/段3",
+        "format": "auto",
+        "codec": "auto"
+      }
+    },
+    "4010": {
+      "class_type": "LoadImage",
+      "inputs": {}
+    },
+    "4011": {
+      "class_type": "LoadImage",
+      "inputs": {}
+    },
+    "4012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "prompt": "subject_definitions:\n<Subject 1> is the bride, a Chinese woman in her late twenties in a red Chinese wedding dress with gold embroidery and a gold flower crown, seen in profile, her eyes red.\n<Subject 2> is the groom, a Chinese man in his early thirties in a navy suit, burgundy tie and red rose boutonniere.\n<Subject 3> is the empty gold banquet chair with white roses on its back.\n<Subject 4> is a dark grey smartphone pressed to <Subject 1>'s ear, its screen glow lighting one side of her face; the screen itself is never shown and never readable.\n<Subject 5> is the warm blurred banquet background: chandelier bokeh and soft red-gold highlights.\n\nsummary:\n[reference generation] The fourth eight seconds: the bride listens to a recorded call from her late grandmother. Her pupils quiver, a tear falls, she covers her mouth; the groom leans in and grips the empty chair. Identity and setting come from <Picture 1> and <Picture 2>.\n\nretention_analysis:\n<Subject 1>: fully_preserved - the same red embroidered dress, gold flower crown and profile.\n<Subject 2>: fully_preserved - the same navy suit, tie and boutonniere.\n<Subject 3>: fully_preserved - the same gold chair and white roses.\n\ndetailed_description:\n[Shot 1] At 00:00 a profile close-up frames <Subject 1> with <Subject 4> pressed to her ear, the screen glow lighting the edge of her cheek and jaw while the rest of the room falls into soft warm blur. Her eyes are wet. At 00:02 her pupils quiver once, then a single tear slides down; at 00:04 she lifts her free hand and covers her mouth, shoulders tight, no sobbing, no wailing. From frame right <Subject 2> leans in and his hand closes around the back of <Subject 3>, steadying himself. The camera pushes in with small amplitude at slow speed and stops close on her eye and the tear track. Her lips move only slightly.\nThe grandmother's recorded voice (S3), warm and slightly aged, comes through the phone: <d>[Chinese] 外婆走之前录的。怕你找不到我，会哭。</d> The bride answers in a broken whisper: <d>[Chinese] 外婆，我结婚了。</d> The grandmother's voice, soft and certain: <d>[Chinese] 看见啦。</d> No on-screen text, no readable screen content.\n\noverall_soundscape:\nA close, intimate phone-speaker tone: thin, slightly compressed, with a faint hiss of age. Her breathing catches once. The banquet is almost inaudible, pushed far behind.\n\nnon_diegetic_music:\nA single warm piano chord enters under the tear and sustains; a soft low string swell follows the grandmother's last line and holds, never resolving fully.",
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_image_size": 864,
+        "ref_images.ref_image_0": [
+          "4010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "4011",
+          0
+        ]
+      }
+    },
+    "4013": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 861234507924,
+        "control_after_generate": "fixed"
+      }
+    },
+    "4014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "4012",
+          0
+        ]
+      }
+    },
+    "4015": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "res_multistep"
+      }
+    },
+    "4016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ],
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0
+      }
+    },
+    "4017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "4013",
+          0
+        ],
+        "guider": [
+          "4014",
+          0
+        ],
+        "sampler": [
+          "4015",
+          0
+        ],
+        "sigmas": [
+          "4016",
+          0
+        ],
+        "latent_image": [
+          "4012",
+          1
+        ]
+      }
+    },
+    "4018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "4017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "4019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "4017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "4020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "4018",
+          0
+        ],
+        "audio": [
+          "4019",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8
+      }
+    },
+    "4021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "4020",
+          0
+        ],
+        "filename_prefix": "空位40s/段4",
+        "format": "auto",
+        "codec": "auto"
+      }
+    },
+    "5010": {
+      "class_type": "LoadImage",
+      "inputs": {}
+    },
+    "5011": {
+      "class_type": "LoadImage",
+      "inputs": {}
+    },
+    "5012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "prompt": "subject_definitions:\n<Subject 1> is the bride, a Chinese woman in her late twenties in a red Chinese wedding dress with gold embroidery and a gold flower crown, eyes still wet but calm.\n<Subject 2> is the groom, a Chinese man in his early thirties in a navy suit, burgundy tie and red rose boutonniere.\n<Subject 3> is the empty gold banquet chair with a small bouquet of white roses on its back.\n<Subject 4> is a dark grey smartphone, screen facing down, never readable.\n<Subject 5> is the head table and the banquet hall: deep red tablecloth, gold chairs, warm chandeliers, wedding guests rising behind in soft blur.\n\nsummary:\n[reference generation] The final eight seconds: the bride sets the phone beside the white roses, the couple raises their glasses and bows slightly to the empty chair, the camera pulls back as guests rise and blur, warm light pools on the chair, and the image fades to white. Setting comes from <Picture 1> and <Picture 2>.\n\nretention_analysis:\n<Subject 1>: fully_preserved - the same red embroidered dress, gold flower crown and wet eyes.\n<Subject 2>: fully_preserved - the same navy suit, tie and boutonniere.\n<Subject 3>: fully_preserved - the same gold chair and white roses.\n<Subject 4>: fully_preserved - the same dark grey phone, screen never readable.\n\ndetailed_description:\n[Shot 1] At 00:00 a medium close shot frames <Subject 3>, the white roses on its back softly lit. <Subject 1>'s hand sets <Subject 4> down on the red tablecloth right beside the roses, screen facing down. At 00:02.500 she and <Subject 2> step into frame together, raise two glasses toward the empty chair, and bow their heads slightly, holding the gesture. The camera pulls back with small amplitude at slow speed; the banquet hall opens behind them, guests rise and lift their glasses, then soften into warm bokeh. The chandelier light gathers on the empty chair and the white roses as everything else dims. The image gradually fades to white. No text, no captions, no readable screen content.\nThe grandmother's recorded voice (S3), warm and close, continues: <d>[Chinese] 外婆就在你旁边坐着呢。要幸福啊，我的囡囡。</d> The bride raises her glass and says softly: <d>[Chinese] 外婆，我们敬您。</d>\n\noverall_soundscape:\nThe banquet returns gently: glasses touching, chairs shifting, a warm swell of many quiet voices, all slightly distant. The phone lies silent on the cloth.\n\nnon_diegetic_music:\nThe low strings resolve into a simple warm cadence, rising gradually as the camera pulls back and thinning to a single sustained note as the frame fades to white.",
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_image_size": 864,
+        "ref_images.ref_image_0": [
+          "5010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "5011",
+          0
+        ]
+      }
+    },
+    "5013": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 861234507925,
+        "control_after_generate": "fixed"
+      }
+    },
+    "5014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "5012",
+          0
+        ]
+      }
+    },
+    "5015": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "res_multistep"
+      }
+    },
+    "5016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ],
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0
+      }
+    },
+    "5017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "5013",
+          0
+        ],
+        "guider": [
+          "5014",
+          0
+        ],
+        "sampler": [
+          "5015",
+          0
+        ],
+        "sigmas": [
+          "5016",
+          0
+        ],
+        "latent_image": [
+          "5012",
+          1
+        ]
+      }
+    },
+    "5018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "5017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "5019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "5017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "5020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "5018",
+          0
+        ],
+        "audio": [
+          "5019",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8
+      }
+    },
+    "5021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "5020",
+          0
+        ],
+        "filename_prefix": "空位40s/段5",
+        "format": "auto",
+        "codec": "auto"
+      }
+    },
+    "9000": {
+      "class_type": "Note",
+      "inputs": {}
+    }
+  }
+}

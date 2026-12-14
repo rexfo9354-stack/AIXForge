@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AIUEBridge — 完成态生产工作台 GUI 原型</title>
+<style>
+:root{
+  --bg:#0d0f14; --panel:#141820; --card:#1a1f2a; --hover:#222936; --inset:#0a0c10;
+  --border:#2e3648; --border-light:#3d4659;
+  --text:#eef2f8; --text2:#b4bcc9; --muted:#8490a3;
+  --accent:#6cb4ff; --accent2:#3d8ef0; --accent-dim:rgba(108,180,255,.14);
+  --success:#4ade80; --success-dim:rgba(74,222,128,.12);
+  --warn:#fbbf24; --warn-dim:rgba(251,191,36,.12);
+  --danger:#f87171; --danger-dim:rgba(248,113,113,.12);
+  --orange:#f59e42; --orange-dim:rgba(245,158,66,.12);
+  --r:12px; --r-sm:8px; --r-lg:16px;
+  --font:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.55}
+.shell{max-width:1480px;margin:0 auto;padding:20px 24px 32px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:var(--r);background:linear-gradient(135deg,var(--accent2),var(--orange));display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.5px;color:#08111c}
+h1{font-size:20px;font-weight:600;letter-spacing:.2px}
+.sub{font-size:13px;color:var(--muted);margin-top:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--panel);font-size:13px;color:var(--text2);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.dot.ok{background:var(--success);box-shadow:0 0 0 3px var(--success-dim)}
+.dot.warn{background:var(--warn);box-shadow:0 0 0 3px var(--warn-dim)}
+.dot.bad{background:var(--danger);box-shadow:0 0 0 3px var(--danger-dim)}
+.tabs{display:flex;gap:4px;margin:20px 0 0;border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;padding:10px 14px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;margin-top:16px}
+.content{min-width:0;display:flex;flex-direction:column;gap:16px}
+.panel[hidden],.task-row[hidden]{display:none!important}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.card-title{font-size:16px;font-weight:600}
+.card-sub{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{appearance:none;border:1px solid var(--border-light);background:var(--card);color:var(--text);font:inherit;font-size:14px;padding:8px 14px;border-radius:var(--r-sm);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .12s,border-color .12s,transform .12s}
+.btn:hover{background:var(--hover);border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent2);border-color:var(--accent2);color:#06121f;font-weight:600}
+.btn.primary:hover{background:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+.btn.danger:hover{background:var(--danger-dim)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn.sm{padding:6px 10px;font-size:13px}
+.icon-btn{width:32px;height:32px;padding:0;justify-content:center}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:13px;border:1px solid var(--border);background:var(--card);color:var(--text2);white-space:nowrap}
+.badge.ok{color:var(--success);border-color:rgba(74,222,128,.4);background:var(--success-dim)}
+.badge.run{color:var(--accent);border-color:rgba(108,180,255,.4);background:var(--accent-dim)}
+.badge.warn{color:var(--warn);border-color:rgba(251,191,36,.4);background:var(--warn-dim)}
+.badge.bad{color:var(--danger);border-color:rgba(248,113,113,.4);background:var(--danger-dim)}
+.badge.muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.meta{font-size:13px;color:var(--muted)}
+.mono{font-family:var(--mono);font-size:13px}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.inspector{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}
+.insp-title{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.insp-hint{font-size:13px;color:var(--muted);margin:6px 0 12px}
+.contract-name{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:8px}
+.kv{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px 10px;font-size:13px;margin-top:10px}
+.kv dt{color:var(--muted)}
+.kv dd{color:var(--text2);word-break:break-word}
+.pre{font-family:var(--mono);font-size:13px;background:var(--inset);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;color:var(--text2);white-space:pre-wrap;word-break:break-word}
+.toast{position:fixed;right:24px;bottom:24px;max-width:420px;background:var(--card);border:1px solid var(--accent2);border-radius:var(--r);padding:12px 14px;box-shadow:0 8px 32px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .16s,transform .16s;z-index:9}
+.toast.show{opacity:1;transform:none}
+.tag{font-size:12px;padding:2px 7px;border-radius:999px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.tag.p0{color:var(--danger);border-color:rgba(248,113,113,.35)}
+.tag.p1{color:var(--warn);border-color:rgba(251,191,36,.35)}
+@media (max-width:1180px){.layout{grid-template-columns:1fr}.inspector{position:static;max-height:none}.grid3{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.shell{padding:16px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">AIUE</div>
+      <div>
+        <h1>AIUEBridge 完成态工作台</h1>
+        <div class="sub">Agent 规划 → ComfyUI 生成 → 资产审核 → UE 导入/材质/保存/截图 · 按钮级交互原型</div>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip"><span class="dot ok"></span>UE 5.3 · 18765</span>
+      <span class="chip"><span class="dot ok"></span>ComfyUI · 8188</span>
+      <span class="chip"><span class="dot ok"></span>Ollama · qwen2.5:7b</span>
+      <span class="chip"><span class="dot ok"></span>SQLite · WAL</span>
+      <span class="chip" id="shell-chip"><span class="dot bad"></span>Shell · 已关闭</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="工作台模块">
+    <button class="tab" role="tab" aria-selected="true" data-tab="workspace">工作台</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="tasks">任务</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="assets">资产</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="workflows">工作流</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="ue">UE 工具</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="settings">设置</button>
+  </nav>
+
+  <div class="layout">
+    <div class="content">
+      <section class="panel" id="panel-workspace" role="tabpanel">
+        <div class="card">
+          <div class="card-h">
+            <div>
+              <div class="card-title">生产对话</div>
+              <div class="card-sub">自然语言 → 结构化 plan → task；不在请求线程里执行长任务</div>
+            </div>
+            <div class="row">
+              <span class="badge ok">会话 s-28f1</span>
+              <button class="btn ghost sm" data-act="清空对话"
+                data-trigger="点击"
+                data-api="POST /api/chat/reset {session_id}"
+                data-pre="会话存在"
+                data-ok="200 清空消息，保留 task 历史"
+                data-fail="404 SESSION_NOT_FOUND"
+                data-state="idle">清空</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="card" style="background:var(--card);padding:12px">
+              <div class="row" style="margin-bottom:6px"><span class="badge muted">你</span><span class="meta">10:24:08</span></div>
+              <div>给训练室生成 4 张 PBR 混凝土墙面纹理，2K，导入 UE 并创建材质，最后截图确认。</div>
+            </div>
+
+            <div class="card" style="background:var(--card);padding:12px;border-color:rgba(108,180,255,.35)">
+              <div class="row" style="margin-bottom:6px"><span class="badge run">Agent</span><span class="meta">10:24:12 · 已生成 5 步计划</span></div>
+              <div style="margin-bottom:8px">计划已通过校验。资源等级 GPU_HEAVY，串行执行；预计产物 4 张 PNG + 1 个材质。</div>
+              <div class="pre">{
+  "plan_version": "1.0",
+  "workflow": "texture_pbr_v1",
+  "steps": [
+    {"id":"s1","type":"generate","params":{"count":4,"size":"2048x2048"}},
+    {"id":"s2","type":"validate_assets"},
+    {"id":"s3","type":"review","policy":"manual"},
+    {"id":"s4","type":"ue_import_and_material"},
+    {"id":"s5","type":"ue_save_and_screenshot"}
+  ]
+}</div>
+              <div class="row" style="margin-top:8px">
+                <button class="btn primary sm" data-act="批准计划"
+                  data-trigger="点击"
+                  data-api="POST /api/v1/tasks/{task_id}/approve-plan"
+                  data-pre="plan 校验通过且人工审核开启"
+                  data-ok="202 status=QUEUED，进入任务队列"
+                  data-fail="409 PLAN_ALREADY_APPROVED；403 APPROVAL_REQUIRED"
+                  data-state="idle">批准计划</button>
+                <button class="btn ghost sm" data-act="修改计划"
+                  data-trigger="点击"
+                  data-api="POST /api/v1/tasks/{task_id}/revise-plan"
+                  data-pre="任务未进入 RUNNING"
+                  data-ok="200 新 plan_version，重新校验"
+                  data-fail="409 TASK_IMMUTABLE"
+                  data-state="idle">修改计划</button>
+                <button class="btn ghost sm" data-act="查看原始 JSON"
+                  data-trigger="点击"
+                  data-api="GET /api/v1/tasks/{task_id}"
+                  data-pre="任务存在"
+                  data-ok="200 返回 plan/steps/events"
+                  data-fail="404 TASK_NOT_FOUND"
+                  data-state="idle">查看 JSON</button>
+              </div>
+            </div>
+
+            <div class="card" style="background:var(--card);padding:12px">
+              <div class="row" style="margin-bottom:6px"><span class="badge warn">系统</span><span class="meta">10:24:15</span></div>
+              <div>任务 <span class="mono">T-1042</span> 已创建，ComfyUI 排队中（prompt_id <span class="mono">p-9f31</span>）。</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="row" style="align-items:stretch;flex-wrap:nowrap">
+            <textarea id="prompt" placeholder="描述生产目标，例如：生成 4 张 2K 混凝土纹理并导入 UE…" style="flex:1;min-height:64px;resize:vertical;background:var(--inset);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font:inherit;padding:10px 12px"></textarea>
+            <button class="btn primary" id="btn-send" data-act="发送并创建任务"
+              data-trigger="点击 / Ctrl+Enter"
+              data-api="POST /api/v1/tasks {message, project_id, workflow_hint?}"
+              data-pre="输入非空；Ollama 在线；项目已打开"
+              data-ok="201 {task_id,status:QUEUED,plan}；HTTP 立即返回，不等待生成"
+              data-fail="400 PLAN_INVALID；503 OLLAMA_OFFLINE / PROJECT_NOT_OPEN"
+              data-state="idle">发送</button>
+          </div>
+          <div class="meta" style="margin-top:6px">当前输入为空时发送按钮禁用；HTTP 请求只负责规划与入队。</div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <div>
+              <div class="card-title">当前任务 <span class="mono" style="color:var(--muted)">T-1042</span></div>
+              <div class="card-sub">GPU_HEAVY · 并发 1 · 5 步</div>
+            </div>
+            <div class="row">
+              <span class="badge run" id="task-badge">RUNNING</span>
+              <button class="btn ghost sm" data-act="取消任务"
+                data-trigger="点击，二次确认"
+                data-api="POST /api/v1/tasks/T-1042/cancel"
+                data-pre="status ∈ {QUEUED,RUNNING}"
+                data-ok="202 status=CANCEL_REQUESTED；当前步骤安全停止"
+                data-fail="409 TASK_NOT_CANCELLABLE"
+                data-state="run">取消</button>
+              <button class="btn ghost sm" data-act="重试任务" disabled
+                data-trigger="点击"
+                data-api="POST /api/v1/tasks/T-1042/retry"
+                data-pre="status ∈ {FAILED,NEEDS_REVIEW} 且步骤可重试"
+                data-ok="201 新 task_id，旧任务保留审计"
+                data-fail="409 STEP_NOT_RETRYABLE"
+                data-state="disabled">重试</button>
+              <button class="btn ghost sm" data-act="生成报告"
+                data-trigger="点击"
+                data-api="GET /api/v1/tasks/T-1042/report"
+                data-pre="任务存在"
+                data-ok="200 Markdown/JSON 报告，含产物与 hash"
+                data-fail="404 REPORT_NOT_READY"
+                data-state="idle">报告</button>
+            </div>
+          </div>
+          <div style="height:4px;background:var(--inset);border-radius:999px;overflow:hidden;margin-bottom:12px"><div style="width:58%;height:100%;background:var(--accent)"></div></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="row" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px">
+              <div class="row"><span class="badge ok">SUCCEEDED</span><span>s1 生成 4 张纹理</span></div>
+              <span class="meta">2m 18s · 4 产物</span>
+            </div>
+            <div class="row" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px">
+              <div class="row"><span class="badge ok">SUCCEEDED</span><span>s2 校验输出</span></div>
+              <span class="meta">2048×2048 · PNG · SHA-256 已记录</span>
+            </div>
+            <div class="row" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;border-color:rgba(108,180,255,.4)">
+              <div class="row"><span class="badge run">RUNNING</span><span>s3 人工审核</span></div>
+              <span class="meta">等待资产审核 · 2/4</span>
+            </div>
+            <div class="row" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;opacity:.55">
+              <div class="row"><span class="badge muted">PENDING</span><span>s4 UE 导入 + 材质</span></div>
+              <span class="meta">依赖 s3</span>
+            </div>
+            <div class="row" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;opacity:.55">
+              <div class="row"><span class="badge muted">PENDING</span><span>s5 保存 + 截图</span></div>
+              <span class="meta">依赖 s4</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="card-title">快捷生产</div><div class="card-sub">常用入口，全部走任务 API</div></div>
+          <div class="row">
+            <button class="btn" data-act="生成纹理" data-api="POST /api/v1/tasks {workflow:'texture_pbr_v1'}" data-pre="ComfyUI 在线；workflow 已登记" data-ok="201 task_id" data-fail="503 COMFYUI_OFFLINE；400 WORKFLOW_NOT_REGISTERED" data-trigger="点击">生成纹理</button>
+            <button class="btn" data-act="检查 ComfyUI" data-api="GET /api/v1/health/comfyui" data-pre="—" data-ok="200 {ok:true,version,queue_depth}" data-fail="503 COMFYUI_UNREACHABLE" data-trigger="点击">检查 ComfyUI</button>
+            <button class="btn" data-act="打开项目" data-api="POST /api/v1/project/open {path}" data-pre="路径含 .uproject" data-ok="200 项目树 + project_id" data-fail="400 PROJECT_INVALID" data-trigger="点击">打开项目</button>
+            <button class="btn" data-act="导入 UE" data-api="POST /api/v1/tasks/T-1042/ue-import" data-pre="资产 APPROVED；UE 在线" data-ok="202 {operation_id}；轮询 /api/operation/{id}" data-fail="409 ASSET_NOT_APPROVED；503 UE_OFFLINE" data-trigger="点击">导入 UE</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-tasks" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-h">
+            <div><div class="card-title">任务队列</div><div class="card-sub">持久化于 SQLite；重启不丢；GPU_HEAVY 并发 1</div></div>
+            <div class="row">
+              <button class="btn ghost sm" data-filter="all" aria-pressed="true">全部</button>
+              <button class="btn ghost sm" data-filter="running">运行中</button>
+              <button class="btn ghost sm" data-filter="review">待审核</button>
+              <button class="btn ghost sm" data-filter="failed">失败</button>
+              <button class="btn primary sm" data-act="新建任务" data-api="POST /api/v1/tasks" data-pre="—" data-ok="201 task_id" data-fail="400 PLAN_INVALID" data-trigger="点击">新建任务</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="task-row row" data-status="running" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px">
+              <div style="min-width:0">
+                <div class="row"><span class="mono">T-1042</span><span class="badge run">RUNNING</span><span class="tag">GPU_HEAVY</span></div>
+                <div class="meta" style="margin-top:2px">4 张 PBR 混凝土纹理 → UE 材质 → 截图</div>
+              </div>
+              <div class="row">
+                <button class="btn ghost sm" data-act="打开任务" data-api="GET /api/v1/tasks/T-1042" data-pre="存在" data-ok="200 详情" data-fail="404" data-trigger="点击">打开</button>
+                <button class="btn ghost sm" data-act="取消任务" data-api="POST /api/v1/tasks/T-1042/cancel" data-pre="QUEUED/RUNNING" data-ok="202 CANCEL_REQUESTED" data-fail="409" data-trigger="点击">取消</button>
+              </div>
+            </div>
+            <div class="task-row row" data-status="review" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px">
+              <div style="min-width:0">
+                <div class="row"><span class="mono">T-1039</span><span class="badge warn">NEEDS_REVIEW</span><span class="tag">CPU_IO</span></div>
+                <div class="meta" style="margin-top:2px">8 张图标候选，等待人工审核</div>
+              </div>
+              <div class="row">
+                <button class="btn ghost sm" data-act="打开审核" data-api="GET /api/v1/assets?task_id=T-1039" data-pre="存在" data-ok="200 资产列表" data-fail="404" data-trigger="点击">审核</button>
+                <button class="btn ghost sm" data-act="重试任务" data-api="POST /api/v1/tasks/T-1039/retry" data-pre="FAILED/NEEDS_REVIEW" data-ok="201 新 task" data-fail="409" data-trigger="点击">重试</button>
+              </div>
+            </div>
+            <div class="task-row row" data-status="failed" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px">
+              <div style="min-width:0">
+                <div class="row"><span class="mono">T-1031</span><span class="badge bad">FAILED</span><span class="tag">GPU_HEAVY</span></div>
+                <div class="meta" style="margin-top:2px">UE 离线：s4 未执行，产物保留在 staging</div>
+              </div>
+              <div class="row">
+                <button class="btn ghost sm" data-act="查看日志" data-api="GET /api/v1/tasks/T-1031/events" data-pre="存在" data-ok="200 事件流" data-fail="404" data-trigger="点击">日志</button>
+                <button class="btn ghost sm" data-act="重试步骤" data-api="POST /api/v1/tasks/T-1031/steps/s4/retry" data-pre="步骤 FAILED 且可重试" data-ok="202 仅重跑 s4，不重跑 s1~s3" data-fail="409 STEP_NOT_RETRYABLE" data-trigger="点击">重试步骤</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div><div class="card-title">步骤详情 T-1042 / s3</div><div class="card-sub">人工审核 · 2/4 已通过</div></div><span class="badge run">RUNNING</span></div>
+          <div class="grid2">
+            <div class="card" style="background:var(--card);padding:12px">
+              <div class="card-title" style="font-size:14px">资产 A-1042-01</div>
+              <div class="meta">concrete_wall_01.png · 2048×2048 · 8.4 MB</div>
+              <div class="mono" style="margin-top:6px;color:var(--muted)">sha256 9f31…c2a8</div>
+              <div class="row" style="margin-top:8px"><span class="badge ok">APPROVED</span></div>
+            </div>
+            <div class="card" style="background:var(--card);padding:12px">
+              <div class="card-title" style="font-size:14px">资产 A-1042-03</div>
+              <div class="meta">concrete_wall_03.png · 2048×2048 · 7.9 MB</div>
+              <div class="mono" style="margin-top:6px;color:var(--muted)">sha256 1a77…e901</div>
+              <div class="row" style="margin-top:8px"><span class="badge warn">PENDING_REVIEW</span></div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn ghost sm" data-act="打开任务详情" data-api="GET /api/v1/tasks/T-1042" data-pre="存在" data-ok="200" data-fail="404" data-trigger="点击">刷新</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-assets" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-h">
+            <div><div class="card-title">资产库</div><div class="card-sub">Asset / AssetVersion · SHA-256 去重 · 审核状态 · 来源 task_id</div></div>
+            <div class="row">
+              <button class="btn ghost sm" data-act="筛选待审核" data-api="GET /api/v1/assets?review_status=PENDING" data-pre="—" data-ok="200 列表" data-fail="400 INVALID_FILTER" data-trigger="点击">待审核</button>
+              <button class="btn ghost sm" data-act="刷新资产" data-api="GET /api/v1/assets" data-pre="—" data-ok="200 列表" data-fail="503 DB_UNAVAILABLE" data-trigger="点击">刷新</button>
+              <button class="btn primary sm" data-act="上传资产" data-api="POST /api/v1/assets/import (multipart)" data-pre="文件格式 png/jpg/exr" data-ok="201 asset_id + version + sha256" data-fail="415 UNSUPPORTED_FORMAT；413 FILE_TOO_LARGE" data-trigger="点击">上传</button>
+            </div>
+          </div>
+          <div class="grid3">
+            <div class="card asset-card" data-asset="A-1042-01" style="background:var(--card);padding:12px">
+              <div style="height:96px;border-radius:var(--r-sm);background:linear-gradient(135deg,#5a5f66,#2f343b 55%,#6b7078);margin-bottom:10px"></div>
+              <div class="card-title" style="font-size:14px">concrete_wall_01</div>
+              <div class="meta">v3 · 2048×2048 · PNG · 8.4 MB</div>
+              <div class="row" style="margin-top:8px"><span class="badge ok">APPROVED</span><span class="tag">texture</span></div>
+              <div class="row" style="margin-top:8px">
+                <button class="btn ghost sm" data-act="通过资产" data-effect="approve" data-target="A-1042-01" data-api="POST /api/v1/assets/A-1042-01/review {decision:'APPROVED'}" data-pre="PENDING_REVIEW" data-ok="200 status=APPROVED，解锁导入 UE" data-fail="409 ALREADY_REVIEWED" data-trigger="点击">通过</button>
+                <button class="btn ghost sm" data-act="驳回资产" data-effect="reject" data-target="A-1042-01" data-api="POST /api/v1/assets/A-1042-01/review {decision:'REJECTED',reason}" data-pre="PENDING_REVIEW" data-ok="200 status=REJECTED；保留版本" data-fail="409 ALREADY_REVIEWED" data-trigger="点击">驳回</button>
+              </div>
+            </div>
+            <div class="card asset-card" data-asset="A-1042-03" style="background:var(--card);padding:12px">
+              <div style="height:96px;border-radius:var(--r-sm);background:linear-gradient(135deg,#6b6f75,#3a3e45 55%,#7a7f86);margin-bottom:10px"></div>
+              <div class="card-title" style="font-size:14px">concrete_wall_03</div>
+              <div class="meta">v1 · 2048×2048 · PNG · 7.9 MB</div>
+              <div class="row" style="margin-top:8px"><span class="badge warn" data-role="asset-status">PENDING_REVIEW</span><span class="tag">texture</span></div>
+              <div class="row" style="margin-top:8px">
+                <button class="btn ghost sm" data-act="通过资产" data-effect="approve" data-target="A-1042-03" data-api="POST /api/v1/assets/A-1042-03/review {decision:'APPROVED'}" data-pre="PENDING_REVIEW" data-ok="200 status=APPROVED" data-fail="409 ALREADY_REVIEWED" data-trigger="点击">通过</button>
+                <button class="btn ghost sm" data-act="驳回资产" data-effect="reject" data-target="A-1042-03" data-api="POST /api/v1/assets/A-1042-03/review {decision:'REJECTED',reason}" data-pre="PENDING_REVIEW" data-ok="200 status=REJECTED" data-fail="409 ALREADY_REVIEWED" data-trigger="点击">驳回</button>
+              </div>
+            </div>
+            <div class="card asset-card" data-asset="A-1039-07" style="background:var(--card);padding:12px">
+              <div style="height:96px;border-radius:var(--r-sm);background:linear-gradient(135deg,#3c4148,#20242a 55%,#4a5058);margin-bottom:10px"></div>
+              <div class="card-title" style="font-size:14px">icon_sword_07</div>
+              <div class="meta">v2 · 512×512 · PNG · 0.4 MB</div>
+              <div class="row" style="margin-top:8px"><span class="badge ok">APPROVED</span><span class="tag">ui</span></div>
+              <div class="row" style="margin-top:8px">
+                <button class="btn primary sm" data-act="导入 UE" data-api="POST /api/v1/assets/A-1039-07/ue-import {target:'/Game/UI/Icons'}" data-pre="APPROVED；UE 在线" data-ok="202 operation_id" data-fail="409 ASSET_NOT_APPROVED；503 UE_OFFLINE" data-trigger="点击">导入 UE</button>
+                <button class="btn ghost sm" data-act="查看版本" data-api="GET /api/v1/assets/A-1039-07/versions" data-pre="—" data-ok="200 版本列表" data-fail="404" data-trigger="点击">版本</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-workflows" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-h">
+            <div><div class="card-title">Workflow Registry</div><div class="card-sub">仅允许登记过的 workflow；参数白名单校验，禁止 Agent 注入节点</div></div>
+            <div class="row">
+              <button class="btn ghost sm" data-act="校验全部" data-api="POST /api/v1/workflows/validate-all" data-pre="—" data-ok="200 {valid,n,errors}" data-fail="422 SCHEMA_INVALID" data-trigger="点击">全部校验</button>
+              <button class="btn primary sm" data-act="上传 Workflow" data-api="POST /api/v1/workflows (multipart JSON+schema)" data-pre="JSON 可解析；schema 存在" data-ok="201 workflow_id + version" data-fail="422 SCHEMA_INVALID；409 DUPLICATE_ID" data-trigger="点击">上传</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="row" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px">
+              <div><div class="row"><span class="mono">texture_pbr_v1</span><span class="badge ok">VALID</span><span class="tag">GPU_HEAVY</span></div><div class="meta">v1.3 · 12 个参数 · 4 个输出节点 · 默认工作流</div></div>
+              <div class="row">
+                <button class="btn ghost sm" data-act="校验工作流" data-api="POST /api/v1/workflows/texture_pbr_v1/validate" data-pre="已登记" data-ok="200 {valid,schema_hash}" data-fail="422 SCHEMA_INVALID" data-trigger="点击">校验</button>
+                <button class="btn ghost sm" data-act="查看 Schema" data-api="GET /api/v1/workflows/texture_pbr_v1/schema" data-pre="已登记" data-ok="200 schema JSON" data-fail="404" data-trigger="点击">Schema</button>
+              </div>
+            </div>
+            <div class="row" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px">
+              <div><div class="row"><span class="mono">texture_ui_icon_v1</span><span class="badge ok">VALID</span><span class="tag">CPU_IO</span></div><div class="meta">v1.1 · 8 个参数 · 透明背景 · 可批量 8 张</div></div>
+              <div class="row">
+                <button class="btn ghost sm" data-act="设为默认" data-api="PUT /api/v1/workflows/default {id:'texture_ui_icon_v1'}" data-pre="workflow VALID" data-ok="200 默认工作流已切换" data-fail="409 WORKFLOW_INVALID" data-trigger="点击">设为默认</button>
+                <button class="btn ghost sm" data-act="校验工作流" data-api="POST /api/v1/workflows/texture_ui_icon_v1/validate" data-pre="已登记" data-ok="200" data-fail="422" data-trigger="点击">校验</button>
+              </div>
+            </div>
+            <div class="row" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;border-color:rgba(248,113,113,.35)">
+              <div><div class="row"><span class="mono">texture_old_v0</span><span class="badge bad">SCHEMA_INVALID</span><span class="tag">GPU_HEAVY</span></div><div class="meta">未知节点 "FooLoader" · 不允许提交</div></div>
+              <div class="row">
+                <button class="btn ghost sm" data-act="查看错误" data-api="GET /api/v1/workflows/texture_old_v0/validate" data-pre="—" data-ok="200 错误详情" data-fail="404" data-trigger="点击">错误</button>
+                <button class="btn ghost sm" disabled data-act="提交说明" data-api="POST /api/v1/tasks" data-pre="workflow VALID" data-ok="201" data-fail="409 WORKFLOW_INVALID" data-trigger="点击">使用</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="card-title">参数白名单</div><div class="card-sub">texture_pbr_v1 / v1.3</div></div>
+          <div class="pre">{
+  "prompt": {"type":"string","max":1200},
+  "negative_prompt": {"type":"string","max":800},
+  "seed": {"type":"int","min":0,"max":4294967295},
+  "width": {"enum":[1024,2048,4096]},
+  "height": {"enum":[1024,2048,4096]},
+  "count": {"type":"int","min":1,"max":4},
+  "material_style": {"enum":["concrete","metal","wood","fabric"]}
+}</div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn ghost sm" data-act="查看示例" data-api="GET /api/v1/workflows/texture_pbr_v1/examples" data-pre="—" data-ok="200 示例请求" data-fail="404" data-trigger="点击">查看示例</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-ue" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-h">
+            <div><div class="card-title">UE 工具</div><div class="card-sub">35 个既有工具保持不变；新增长操作走 operation_id 轮询</div></div>
+            <div class="row"><span class="badge ok"><span class="dot ok"></span>UE 5.3 · 18765</span><button class="btn ghost sm" data-act="刷新 UE 工具" data-api="GET /api/tools" data-pre="UE 在线" data-ok="200 35 tools" data-fail="503 UE_OFFLINE" data-trigger="点击">刷新</button></div>
+          </div>
+          <div class="grid2">
+            <div class="card" style="background:var(--card);padding:12px">
+              <div class="card-title" style="font-size:14px">查询类 · 低风险</div>
+              <div class="meta" style="margin-bottom:8px">只读，不修改资产</div>
+              <div class="row">
+                <button class="btn ghost sm" data-act="列出资产" data-api="POST /api/tool/execute {tool:'list_assets'}" data-pre="UE 在线" data-ok="200 success=true + data" data-fail="503 UE_OFFLINE" data-trigger="点击">list_assets</button>
+                <button class="btn ghost sm" data-act="搜索资产" data-api="POST /api/tool/execute {tool:'search_assets'}" data-pre="UE 在线；query 非空" data-ok="200 data.matches" data-fail="400 MISSING_QUERY" data-trigger="点击">search_assets</button>
+                <button class="btn ghost sm" data-act="读取蓝图" data-api="POST /api/tool/execute {tool:'read_blueprint'}" data-pre="asset_path 存在于 /Game" data-ok="200 data.graph" data-fail="404 ASSET_NOT_FOUND" data-trigger="点击">read_blueprint</button>
+              </div>
+            </div>
+            <div class="card" style="background:var(--card);padding:12px">
+              <div class="card-title" style="font-size:14px">创建类 · 中风险</div>
+              <div class="meta" style="margin-bottom:8px">默认不覆盖；同名冲突返回 exists</div>
+              <div class="row">
+                <button class="btn ghost sm" data-act="创建蓝图" data-api="POST /api/tool/execute {tool:'create_blueprint'}" data-pre="UE 在线；name 合法" data-ok="200 data.asset_path" data-fail="409 ASSET_ALREADY_EXISTS" data-trigger="点击">create_blueprint</button>
+                <button class="btn ghost sm" data-act="编译蓝图" data-api="POST /api/tool/execute {tool:'compile_blueprint'}" data-pre="asset_path 存在" data-ok="200 data.status" data-fail="422 COMPILE_FAILED" data-trigger="点击">compile_blueprint</button>
+                <button class="btn ghost sm" data-act="创建 Widget" data-api="POST /api/tool/execute {tool:'create_widget'}" data-pre="UE 在线" data-ok="200 data.asset_path" data-fail="409 ASSET_ALREADY_EXISTS" data-trigger="点击">create_widget</button>
+              </div>
+            </div>
+            <div class="card" style="background:var(--card);padding:12px">
+              <div class="card-title" style="font-size:14px">生产类 · 新增</div>
+              <div class="meta" style="margin-bottom:8px">需要 APPROVED 资产与项目身份校验</div>
+              <div class="row">
+                <button class="btn ghost sm" data-act="导入纹理" data-api="POST /api/v1/ue/import-texture {asset_id, target:'/Game/Textures'}" data-pre="asset APPROVED；UE 在线；路径在项目 Content 根内" data-ok="202 operation_id → SUCCEEDED + object_path" data-fail="409 ASSET_NOT_APPROVED；403 PATH_OUTSIDE_ROOT；503 UE_OFFLINE" data-trigger="点击">导入纹理</button>
+                <button class="btn ghost sm" data-act="创建材质" data-api="POST /api/v1/ue/create-material {texture_object_path, template_id}" data-pre="纹理已导入；模板已登记" data-ok="202 operation_id + material_path" data-fail="404 TEXTURE_NOT_FOUND；400 TEMPLATE_NOT_ALLOWED" data-trigger="点击">创建材质</button>
+                <button class="btn ghost sm" data-act="保存资产" data-api="POST /api/v1/ue/save-asset {object_paths:[]}" data-pre="对象存在；工作区干净" data-ok="200 saved[]" data-fail="409 CHECKOUT_CONFLICT；423 ASSET_LOCKED" data-trigger="点击">保存</button>
+                <button class="btn ghost sm" data-act="截图" data-api="POST /api/v1/ue/screenshot {viewport, resolution:'1920x1080'}" data-pre="Editor 视口可用" data-ok="200 {image_path, sha256}" data-fail="503 EDITOR_BUSY" data-trigger="点击">截图</button>
+              </div>
+            </div>
+            <div class="card" style="background:var(--card);padding:12px;border-color:rgba(248,113,113,.35)">
+              <div class="card-title" style="font-size:14px">危险类 · 默认禁用</div>
+              <div class="meta" style="margin-bottom:8px">删除/覆盖/批量写需二次确认与审批</div>
+              <div class="row">
+                <button class="btn danger sm" disabled data-act="恢复蓝图" data-api="POST /api/tool/execute {tool:'restore_blueprint_graph'}" data-pre="管理员审批；已备份" data-ok="200" data-fail="403 APPROVAL_REQUIRED" data-trigger="点击">restore_blueprint_graph</button>
+                <button class="btn danger sm" disabled data-act="修复断图" data-api="POST /api/tool/execute {tool:'fix_broken_graph_nodes'}" data-pre="管理员审批；已备份" data-ok="200" data-fail="403 APPROVAL_REQUIRED" data-trigger="点击">fix_broken_graph_nodes</button>
+                <button class="btn danger sm" disabled data-act="删除绑定" data-api="POST /api/tool/execute {tool:'remove_input_mapping'}" data-pre="管理员审批" data-ok="200" data-fail="403 APPROVAL_REQUIRED" data-trigger="点击">remove_input_mapping</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div><div class="card-title">长操作状态</div><div class="card-sub">主线程命令队列 · operation_id 轮询</div></div><span class="badge run" id="op-badge">RUNNING</span></div>
+          <div class="row" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px">
+            <div><div class="row"><span class="mono">op-7c2e</span><span class="tag">ue_import_texture</span></div><div class="meta">阶段：复制到 staging → 导入 → 保存 · 12s</div></div>
+            <div class="row">
+              <button class="btn ghost sm" data-act="刷新操作" data-api="GET /api/operation/op-7c2e" data-pre="operation_id 存在" data-ok="200 {status,progress}" data-fail="404 UNKNOWN_OPERATION" data-trigger="点击">刷新</button>
+              <button class="btn ghost sm" data-act="取消操作" data-api="POST /api/operation/op-7c2e/cancel" data-pre="status=RUNNING" data-ok="202 CANCEL_REQUESTED" data-fail="409 OPERATION_FINISHED" data-trigger="点击">取消</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="border-color:var(--border)">
+          <div class="card-h"><div><div class="card-title">Shell 执行</div><div class="card-sub">ENABLE_SHELL=false（默认）· 不提供自然语言拼命令</div></div><span class="badge bad">已关闭</span></div>
+          <div class="row">
+            <button class="btn ghost sm" disabled data-act="执行命令" data-api="POST /api/shell/run" data-pre="ENABLE_SHELL=true 且命令在白名单" data-ok="200 stdout/stderr" data-fail="403 SHELL_DISABLED；403 COMMAND_NOT_ALLOWED" data-trigger="点击">执行命令</button>
+            <button class="btn ghost sm" disabled data-act="请求启用" data-api="POST /api/v1/admin/features {shell:true}" data-pre="管理员令牌 + 二次确认" data-ok="200 仅当前会话启用" data-fail="403 ADMIN_REQUIRED" data-trigger="点击">请求启用</button>
+          </div>
+          <div class="meta" style="margin-top:8px">任何命令执行必须记录 request_id、命令白名单、cwd、退出码与耗时。</div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-settings" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-h"><div><div class="card-title">连接与运行配置</div><div class="card-sub">保存后热重载；密钥不写日志</div></div><span class="badge ok">配置已加载</span></div>
+          <div class="grid2">
+            <div>
+              <div class="meta" style="margin-bottom:4px">UE Bridge</div>
+              <input class="pre" style="width:100%" value="http://127.0.0.1:18765" />
+              <div class="meta" style="margin:8px 0 4px">ComfyUI</div>
+              <input class="pre" style="width:100%" value="http://127.0.0.1:8188" />
+              <div class="meta" style="margin:8px 0 4px">Ollama</div>
+              <input class="pre" style="width:100%" value="http://127.0.0.1:11434" />
+            </div>
+            <div>
+              <div class="meta" style="margin-bottom:4px">默认模型</div>
+              <div class="pre">qwen2.5:7b</div>
+              <div class="meta" style="margin:8px 0 4px">数据根目录</div>
+              <input class="pre" style="width:100%" value="Saved/AIUEBridgeData" />
+              <div class="meta" style="margin:8px 0 4px">Shell</div>
+              <div class="pre">ENABLE_SHELL=false · 白名单模式</div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary" data-act="保存配置" data-api="PUT /api/v1/config {ue_url,comfyui_url,ollama_url,model,data_root}" data-pre="字段合法；端口可解析" data-ok="200 配置已保存并热重载" data-fail="400 CONFIG_INVALID；409 RESTART_REQUIRED" data-trigger="点击">保存</button>
+            <button class="btn ghost" data-act="测试全部连接" data-api="GET /api/v1/health" data-pre="—" data-ok="200 {ue,comfyui,ollama,db,storage}" data-fail="207 部分不可用" data-trigger="点击">测试连接</button>
+            <button class="btn ghost" data-act="重新加载 .env" data-api="POST /api/reload" data-pre="非测试模式" data-ok="200 配置已重载" data-fail="400 TEST_MODE" data-trigger="点击">重载 .env</button>
+            <button class="btn ghost" data-act="打开数据目录" data-api="POST /api/v1/storage/open" data-pre="数据目录存在" data-ok="200 打开文件管理器" data-fail="404 DATA_ROOT_MISSING" data-trigger="点击">数据目录</button>
+          </div>
+        </div>
+
+        <div class="card" style="border-color:rgba(248,113,113,.35)">
+          <div class="card-h"><div><div class="card-title">危险操作</div><div class="card-sub">需要管理员确认；默认不可逆操作均禁用</div></div><span class="badge bad">DANGER</span></div>
+          <div class="row">
+            <button class="btn danger" disabled data-act="清理缓存" data-api="POST /api/v1/admin/cache/purge" data-pre="管理员令牌 + 输入确认词" data-ok="200 清理完成" data-fail="403 ADMIN_REQUIRED" data-trigger="点击">清理缓存</button>
+            <button class="btn danger" disabled data-act="重置数据库" data-api="POST /api/v1/admin/database/reset" data-pre="备份已存在 + 管理员令牌" data-ok="200 重新迁移" data-fail="403 APPROVAL_REQUIRED" data-trigger="点击">重置数据库</button>
+            <button class="btn danger" disabled data-act="删除资产" data-api="DELETE /api/v1/assets/{id}" data-pre="资产未被引用 + 审批" data-ok="200 标记 deleted" data-fail="409 ASSET_IN_USE" data-trigger="点击">删除资产</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="inspector" aria-live="polite">
+      <div class="insp-title"><span class="dot ok"></span>按钮交互契约</div>
+      <div class="insp-hint">悬停预览，点击按钮即锁定；右侧字段对应后端契约与状态门控。</div>
+      <div class="contract-name" id="insp-name">未选择按钮</div>
+      <dl class="kv">
+        <dt>触发</dt><dd id="insp-trigger">悬停或点击任意按钮</dd>
+        <dt>启用条件</dt><dd id="insp-pre">—</dd>
+        <dt>请求</dt><dd class="pre" id="insp-api">—</dd>
+        <dt>成功</dt><dd id="insp-ok">—</dd>
+        <dt>失败</dt><dd id="insp-fail">—</dd>
+        <dt>状态</dt><dd id="insp-state">—</dd>
+      </dl>
+      <div class="divider"></div>
+      <div class="meta" style="margin-bottom:8px">全局门控规则</div>
+      <div class="row">
+        <span class="badge muted">UE 离线 → 所有 UE 写操作禁用</span>
+        <span class="badge muted">RUNNING → 取消可用，重试禁用</span>
+        <span class="badge muted">未审核 → 导入 UE 禁用</span>
+        <span class="badge muted">DANGER → 二次确认</span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<script>
+(function () {
+  var shell = document.querySelector('.shell');
+  if (!shell) return;
+  shell.setAttribute('data-mounted', 'true');
+
+  var insp = {
+    name: document.getElementById('insp-name'),
+    trigger: document.getElementById('insp-trigger'),
+    pre: document.getElementById('insp-pre'),
+    api: document.getElementById('insp-api'),
+    ok: document.getElementById('insp-ok'),
+    fail: document.getElementById('insp-fail'),
+    state: document.getElementById('insp-state')
+  };
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  var pinned = false;
+
+  function fill(ds, pin) {
+    insp.name.textContent = ds.act || '未选择按钮';
+    insp.trigger.textContent = ds.trigger || '—';
+    insp.pre.textContent = ds.pre || '—';
+    insp.api.textContent = ds.api || '—';
+    insp.ok.textContent = ds.ok || '—';
+    insp.fail.textContent = ds.fail || '—';
+    insp.state.textContent = ds.state || 'idle';
+    if (pin) pinned = true;
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2800);
+  }
+
+  function findByAct(name) {
+    return Array.prototype.filter.call(shell.querySelectorAll('[data-act]'), function (b) {
+      return b.dataset.act === name;
+    });
+  }
+
+  function applyEffect(btn) {
+    var effect = btn.dataset.effect;
+    if (effect === 'approve' || effect === 'reject') {
+      var card = shell.querySelector('[data-asset="' + btn.dataset.target + '"]');
+      if (!card) return true;
+      var badge = card.querySelector('.badge');
+      if (!badge) return true;
+      if (effect === 'approve' && badge.textContent.trim() === 'APPROVED') {
+        toast('409 ALREADY_REVIEWED：该资产已通过审核');
+        return false;
+      }
+      if (effect === 'approve') {
+        badge.className = 'badge ok';
+        badge.textContent = 'APPROVED';
+        toast('资产 ' + btn.dataset.target + ' 已通过，导入 UE 按钮解锁');
+      } else {
+        badge.className = 'badge bad';
+        badge.textContent = 'REJECTED';
+        toast('资产 ' + btn.dataset.target + ' 已驳回，版本保留');
+      }
+      return true;
+    }
+    if (btn.dataset.act === '取消任务') {
+      var tb = document.getElementById('task-badge');
+      if (tb) { tb.className = 'badge warn'; tb.textContent = 'CANCEL_REQUESTED'; }
+      findByAct('取消任务').forEach(function (b) { b.disabled = true; });
+      toast('202 CANCEL_REQUESTED：当前步骤安全停止');
+      return true;
+    }
+    if (btn.dataset.act === '刷新操作') {
+      var ob = document.getElementById('op-badge');
+      if (ob) { ob.className = 'badge ok'; ob.textContent = 'SUCCEEDED'; }
+      toast('200 SUCCEEDED：operation 已完成');
+      return true;
+    }
+    return true;
+  }
+
+  shell.addEventListener('mouseover', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (b && !pinned) fill(b.dataset, false);
+  });
+  shell.addEventListener('focusin', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (b && !pinned) fill(b.dataset, false);
+  });
+
+  shell.addEventListener('click', function (e) {
+    var tab = e.target.closest('.tab');
+    if (tab) {
+      Array.prototype.forEach.call(shell.querySelectorAll('.tab'), function (t) {
+        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call(shell.querySelectorAll('.panel'), function (p) {
+        p.hidden = p.id !== 'panel-' + tab.dataset.tab;
+      });
+      fill({ act: '切换到' + tab.textContent, trigger: '点击', pre: '—', api: 'GET /api/v1/' + tab.dataset.tab, ok: '模块数据加载完成', fail: '—', state: 'idle' }, true);
+      return;
+    }
+
+    var f = e.target.closest('[data-filter]');
+    if (f) {
+      Array.prototype.forEach.call(shell.querySelectorAll('[data-filter]'), function (x) {
+        x.setAttribute('aria-pressed', x === f ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call(shell.querySelectorAll('.task-row'), function (row) {
+        row.hidden = f.dataset.filter !== 'all' && row.dataset.status !== f.dataset.filter;
+      });
+      return;
+    }
+
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    pinned = true;
+    fill(b.dataset, true);
+    if (b.disabled) { toast('按钮禁用：' + (b.dataset.pre || '前置条件不满足')); return; }
+    var applied = applyEffect(b);
+    if (applied) toast('已模拟：' + b.dataset.act + ' → ' + (b.dataset.api || '本地界面状态'));
+  });
+
+  var prompt = document.getElementById('prompt');
+  var send = document.getElementById('btn-send');
+  function syncSend() { send.disabled = !prompt.value.trim(); }
+  prompt.addEventListener('input', syncSend);
+  prompt.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); send.click(); }
+  });
+  syncSend();
+  fill(send.dataset, false);
+})();
+</script>
+</body>
+</html>

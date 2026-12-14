@@ -1,0 +1,881 @@
+{
+  "prompt": {
+    "2": {
+      "class_type": "UNETLoader",
+      "inputs": {}
+    },
+    "3": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ]
+      }
+    },
+    "4": {
+      "class_type": "CLIPLoader",
+      "inputs": {}
+    },
+    "5": {
+      "class_type": "VAELoader",
+      "inputs": {}
+    },
+    "6": {
+      "class_type": "VAELoader",
+      "inputs": {}
+    },
+    "7": {
+      "class_type": "ResolutionSelector",
+      "inputs": {}
+    },
+    "8": {
+      "class_type": "PrimitiveFloat",
+      "inputs": {}
+    },
+    "9": {
+      "class_type": "ComfyMathExpression",
+      "inputs": {
+        "values.a": [
+          "8",
+          0
+        ]
+      }
+    },
+    "1010": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot1_start.png"
+      }
+    },
+    "1011": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot1_end.png"
+      }
+    },
+    "1012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_images.ref_image_0": [
+          "1010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "1011",
+          0
+        ]
+      }
+    },
+    "1013": {
+      "class_type": "RandomNoise",
+      "inputs": {}
+    },
+    "1014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "1012",
+          0
+        ]
+      }
+    },
+    "1015": {
+      "class_type": "KSamplerSelect",
+      "inputs": {}
+    },
+    "1016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ]
+      }
+    },
+    "1017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "1013",
+          0
+        ],
+        "guider": [
+          "1014",
+          0
+        ],
+        "sampler": [
+          "1015",
+          0
+        ],
+        "sigmas": [
+          "1016",
+          0
+        ],
+        "latent_image": [
+          "1012",
+          1
+        ]
+      }
+    },
+    "1018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "1017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "1019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "1017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "1020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "1018",
+          0
+        ],
+        "audio": [
+          "1019",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8,
+        "color_space": "auto",
+        "codec": "auto"
+      }
+    },
+    "1021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "1020",
+          0
+        ],
+        "filename_prefix": "空位40s/段1",
+        "format": {
+          "key": "mp4",
+          "inputs": {}
+        },
+        "codec": {
+          "key": "h264",
+          "inputs": {
+            "preset": "medium"
+          }
+        }
+      }
+    },
+    "2010": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot2_start.png"
+      }
+    },
+    "2011": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot2_end.png"
+      }
+    },
+    "2012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_images.ref_image_0": [
+          "2010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "2011",
+          0
+        ]
+      }
+    },
+    "2013": {
+      "class_type": "RandomNoise",
+      "inputs": {}
+    },
+    "2014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "2012",
+          0
+        ]
+      }
+    },
+    "2015": {
+      "class_type": "KSamplerSelect",
+      "inputs": {}
+    },
+    "2016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ]
+      }
+    },
+    "2017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "2013",
+          0
+        ],
+        "guider": [
+          "2014",
+          0
+        ],
+        "sampler": [
+          "2015",
+          0
+        ],
+        "sigmas": [
+          "2016",
+          0
+        ],
+        "latent_image": [
+          "2012",
+          1
+        ]
+      }
+    },
+    "2018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "2017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "2019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "2017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "2020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "2018",
+          0
+        ],
+        "audio": [
+          "2019",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8,
+        "color_space": "auto",
+        "codec": "auto"
+      }
+    },
+    "2021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "2020",
+          0
+        ],
+        "filename_prefix": "空位40s/段2",
+        "format": {
+          "key": "mp4",
+          "inputs": {}
+        },
+        "codec": {
+          "key": "h264",
+          "inputs": {
+            "preset": "medium"
+          }
+        }
+      }
+    },
+    "3010": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot3_start.png"
+      }
+    },
+    "3011": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot3_end.png"
+      }
+    },
+    "3012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_images.ref_image_0": [
+          "3010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "3011",
+          0
+        ]
+      }
+    },
+    "3013": {
+      "class_type": "RandomNoise",
+      "inputs": {}
+    },
+    "3014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "3012",
+          0
+        ]
+      }
+    },
+    "3015": {
+      "class_type": "KSamplerSelect",
+      "inputs": {}
+    },
+    "3016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ]
+      }
+    },
+    "3017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "3013",
+          0
+        ],
+        "guider": [
+          "3014",
+          0
+        ],
+        "sampler": [
+          "3015",
+          0
+        ],
+        "sigmas": [
+          "3016",
+          0
+        ],
+        "latent_image": [
+          "3012",
+          1
+        ]
+      }
+    },
+    "3018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "3017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "3019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "3017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "3020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "3018",
+          0
+        ],
+        "audio": [
+          "3019",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8,
+        "color_space": "auto",
+        "codec": "auto"
+      }
+    },
+    "3021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "3020",
+          0
+        ],
+        "filename_prefix": "空位40s/段3",
+        "format": {
+          "key": "mp4",
+          "inputs": {}
+        },
+        "codec": {
+          "key": "h264",
+          "inputs": {
+            "preset": "medium"
+          }
+        }
+      }
+    },
+    "4010": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot4_start.png"
+      }
+    },
+    "4011": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot4_end.png"
+      }
+    },
+    "4012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_images.ref_image_0": [
+          "4010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "4011",
+          0
+        ]
+      }
+    },
+    "4013": {
+      "class_type": "RandomNoise",
+      "inputs": {}
+    },
+    "4014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "4012",
+          0
+        ]
+      }
+    },
+    "4015": {
+      "class_type": "KSamplerSelect",
+      "inputs": {}
+    },
+    "4016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ]
+      }
+    },
+    "4017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "4013",
+          0
+        ],
+        "guider": [
+          "4014",
+          0
+        ],
+        "sampler": [
+          "4015",
+          0
+        ],
+        "sigmas": [
+          "4016",
+          0
+        ],
+        "latent_image": [
+          "4012",
+          1
+        ]
+      }
+    },
+    "4018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "4017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "4019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "4017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "4020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "4018",
+          0
+        ],
+        "audio": [
+          "4019",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8,
+        "color_space": "auto",
+        "codec": "auto"
+      }
+    },
+    "4021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "4020",
+          0
+        ],
+        "filename_prefix": "空位40s/段4",
+        "format": {
+          "key": "mp4",
+          "inputs": {}
+        },
+        "codec": {
+          "key": "h264",
+          "inputs": {
+            "preset": "medium"
+          }
+        }
+      }
+    },
+    "5010": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot5_start.png"
+      }
+    },
+    "5011": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot5_end.png"
+      }
+    },
+    "5012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_images.ref_image_0": [
+          "5010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "5011",
+          0
+        ]
+      }
+    },
+    "5013": {
+      "class_type": "RandomNoise",
+      "inputs": {}
+    },
+    "5014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "5012",
+          0
+        ]
+      }
+    },
+    "5015": {
+      "class_type": "KSamplerSelect",
+      "inputs": {}
+    },
+    "5016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ]
+      }
+    },
+    "5017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "5013",
+          0
+        ],
+        "guider": [
+          "5014",
+          0
+        ],
+        "sampler": [
+          "5015",
+          0
+        ],
+        "sigmas": [
+          "5016",
+          0
+        ],
+        "latent_image": [
+          "5012",
+          1
+        ]
+      }
+    },
+    "5018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "5017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "5019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "5017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "5020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "5018",
+          0
+        ],
+        "audio": [
+          "5019",
+          0
+        ],
+        "fps": 24,
+        "bit_depth": 8,
+        "color_space": "auto",
+        "codec": "auto"
+      }
+    },
+    "5021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "5020",
+          0
+        ],
+        "filename_prefix": "空位40s/段5",
+        "format": {
+          "key": "mp4",
+          "inputs": {}
+        },
+        "codec": {
+          "key": "h264",
+          "inputs": {
+            "preset": "medium"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "wedding_scene.png"
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "bride.png"
+      }
+    },
+    "3": {
+      "class_type": "BatchImagesNode",
+      "inputs": {
+        "image0": [
+          "1",
+          0
+        ],
+        "image1": [
+          "2",
+          0
+        ]
+      }
+    },
+    "4": {
+      "class_type": "KlingOmniProImageToVideoNode",
+      "inputs": {
+        "model_name": "kling-v3-omni",
+        "prompt": "Low angle close-up shot of an elegant golden Chiavari banquet chair. A large bouquet of white roses tied with sheer cream ribbon is draped over the backrest, some petals gently falling onto the carpet below. A simple slim phone stand sits in front of the chair with a smartphone resting in it - the phone screen is dark but the phone vibrates slightly, causing the rose petals to tremble. At the very bottom edge of the frame, a small glimpse of the bride's flowing red wedding dress hem catches the warm light. The camera slightly shifts left then settles on the white roses and vibrating phone. Warm soft golden lighting from above. Completely quiet, suspenseful, anticipatory atmosphere. No faces visible except the red dress edge. No text on phone screen. No supernatural elements. Cinematic composition, shallow depth of field.",
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "reference_images": [
+          "3",
+          0
+        ],
+        "resolution": "1080p",
+        "storyboards": {
+          "key": "disabled",
+          "inputs": {}
+        },
+        "generate_audio": false,
+        "seed": 12345
+      }
+    },
+    "5": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "4",
+          0
+        ],
+        "filename_prefix": "Scene3_Waiting",
+        "format": {
+          "key": "mp4",
+          "inputs": {}
+        },
+        "codec": {
+          "key": "h264",
+          "inputs": {
+            "preset": "medium"
+          }
+        }
+      }
+    }
+  }
+}

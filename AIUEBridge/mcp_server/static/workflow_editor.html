@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="PosmDhBH8BpETNwtnVk17l">
+<head data-page-node-id="LVvpL3jVSCJFtKST3kfnXE">
+<meta charset="UTF-8" data-page-node-id="O77G2qcFeWiPiilyMIkRay" />
+<title>AIUEBridge 工作流节点编辑器</title>
+<style>
+  :root {
+    --bg: #14161b; --panel: #1d2026; --panel2: #242830; --border: #343a45;
+    --text: #dfe4ec; --muted: #8b94a3; --accent: #4f8cff; --green: #3fb96f;
+    --orange: #e08a3c; --purple: #9b6fe8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  header h1 { font-size: 15px; font-weight: 600; margin-right: 8px; }
+  .tab { padding: 5px 12px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; }
+  .tab:hover { color: var(--text); border-color: var(--accent); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .spacer { flex: 1; }
+  button.act { padding: 5px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel2); color: var(--text); cursor: pointer; font-size: 12px; }
+  button.act:hover { border-color: var(--accent); }
+  main { flex: 1; display: flex; min-height: 0; }
+  #canvasWrap { flex: 1; position: relative; overflow: hidden; background:
+    radial-gradient(circle, #23262d 1px, transparent 1px) 0 0/28px 28px; cursor: grab; }
+  #canvasWrap.panning { cursor: grabbing; }
+  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  svg.edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .node { position: absolute; width: 216px; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 8px; cursor: grab; user-select: none; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+  .node:hover { border-color: var(--accent); }
+  .node.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(79,140,255,.25), 0 4px 14px rgba(0,0,0,.35); }
+  .node .head { padding: 6px 10px; border-radius: 7px 7px 0 0; font-weight: 600; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center; }
+  .node .head .nid { font-size: 10.5px; color: rgba(255,255,255,.75); font-weight: 400; }
+  .node .body { padding: 6px 10px 8px; }
+  .node .param { display: flex; gap: 6px; font-size: 11.5px; padding: 1.5px 0; color: var(--muted); }
+  .node .param b { color: var(--text); font-weight: 500; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .node .link { display: flex; gap: 6px; font-size: 11.5px; padding: 1.5px 0; color: #6fa8dc; }
+  .node .link i { font-style: normal; color: var(--purple); }
+  .cat-load { background: #4a6b3a; } .cat-sample { background: #7a4a9e; }
+  .cat-cond { background: #3a6a8a; } .cat-h3 { background: #b06a2a; }
+  .cat-video { background: #2f8a6a; } .cat-math { background: #8a7a2f; }
+  .cat-other { background: #5a6270; }
+  #side { width: 320px; background: var(--panel); border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; flex-shrink: 0; }
+  #side h2 { font-size: 14px; margin-bottom: 4px; }
+  #side .sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+  .field input, .field textarea { width: 100%; background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 5px; padding: 5px 8px; font-size: 12px; font-family: inherit; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+  .field textarea { min-height: 64px; resize: vertical; }
+  .field .ro { color: var(--muted); font-size: 11.5px; padding: 5px 0; }
+  #chainView { padding: 30px; overflow: auto; }
+  #chainView h2 { margin-bottom: 6px; font-size: 16px; }
+  #chainView .tip { color: var(--muted); margin-bottom: 20px; font-size: 12.5px; }
+  .segRow { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .chip { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); font-size: 12.5px; }
+  .chip b { display: block; font-size: 13px; }
+  .chip span { color: var(--muted); font-size: 11px; }
+  .chip.frame { border-color: var(--orange); } .chip.gen { border-color: var(--accent); }
+  .chip.seam { border-color: var(--purple); } .chip.final { border-color: var(--green); }
+  .arrow { color: var(--muted); font-size: 16px; }
+  .legend { margin-top: 22px; font-size: 12px; color: var(--muted); line-height: 2; }
+  .legend b { color: var(--text); }
+  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--green);
+    color: #fff; padding: 8px 18px; border-radius: 8px; font-size: 12.5px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body data-page-node-id="fsG9s6edvz4EXbJf6XRvdw">
+<header data-page-node-id="TNM7CBE5JDYNJrK9aGjtbp">
+  <h1 data-page-node-id="Q6kvjBIaLdLZh78hnPj0eZ">工作流节点编辑器</h1>
+  <div id="tabs" data-page-node-id="WDEKa5duSCuv8twWHUKRqM"></div>
+  <div class="spacer" data-page-node-id="AOwEWfXaTFA7z1H1bNAlw6"></div>
+  <button class="act" id="btnFit" data-page-node-id="GKEHm853RfR6cb7zkFbIFl">适应视图</button>
+  <button class="act" id="btnSubmit" style="border-color:var(--green);color:var(--green)" data-page-node-id="Lbq3t1mYBhEVLPQbRqYajq">▶ 提交到 8188 运行</button>
+  <button class="act" id="btnExport" data-page-node-id="OyfQizFbFMYiJkItoDQEC0">导出当前工作流 JSON</button>
+</header>
+<main data-page-node-id="Wqq1zAIisbenY8sxgvY8Vy">
+  <div id="canvasWrap" data-page-node-id="PTAQiX3nSZESAMbrtCdFUu"><div id="world" data-page-node-id="SxDEuUOQPooa0WpWFe7XVF"></div></div>
+  <div id="side" data-page-node-id="6oLCvodwvD6CzINM0ACf0Z"></div>
+</main>
+<div id="chainView" style="display:none" data-page-node-id="WNVwBI0kcPx9I1357nYhOn"></div>
+<div id="toast" data-page-node-id="J18wccX40xAPHJCJtYwpmZ"></div>
+<script>
+const DATA = {"workflows": [{"id": "text2vid_minimax_h3", "name": "Text2Video MiniMax H3", "nodes": {"92": {"class_type": "SaveVideo", "inputs": {"filename_prefix": "video/MiniMax_H3_T2V", "format": "auto", "codec": "auto", "video": ["132", 0]}}, "121": {"class_type": "VAELoader", "inputs": {"vae_name": "MiniMax\\minimax_h3_video_vae_fp16.safetensors"}}, "122": {"class_type": "VAELoader", "inputs": {"vae_name": "MiniMax\\minimax_h3_audio_vae_fp32.safetensors"}}, "123": {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["127", 0], "vae": ["122", 0]}}, "124": {"class_type": "VAEDecode", "inputs": {"samples": ["127", 0], "vae": ["121", 0]}}, "125": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "res_multistep"}}, "126": {"class_type": "BasicScheduler", "inputs": {"scheduler": "simple", "steps": 8, "denoise": 1.0, "model": ["142", 0]}}, "127": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["131", 0], "guider": ["128", 0], "sampler": ["125", 0], "sigmas": ["126", 0], "latent_image": ["133", 1]}}, "128": {"class_type": "BasicGuider", "inputs": {"model": ["142", 0], "conditioning": ["133", 0]}}, "129": {"class_type": "UNETLoader", "inputs": {"unet_name": "MiniMax\\minimax_h3_fl2va_pruned_int8_convrot.safetensors", "weight_dtype": "default"}}, "130": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "type": "minimax", "device": "cpu"}}, "131": {"class_type": "RandomNoise", "inputs": {"noise_seed": 42}}, "132": {"class_type": "CreateVideo", "inputs": {"fps": 24.0, "bit_depth": 8, "color_space": "sRGB", "codec": "none", "images": ["124", 0], "audio": ["123", 0]}}, "133": {"class_type": "MiniMaxH3ImageToVideo", "inputs": {"prompt": "雨夜古街，镜头缓慢推进，光影自然变化", "width": 480, "height": 864, "length": ["134", 1], "clip": ["130", 0], "vae": ["121", 0]}}, "134": {"class_type": "ComfyMathExpression", "inputs": {"expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17", "values.a": ["135", 0]}}, "135": {"class_type": "PrimitiveFloat", "inputs": {"value": 8}}, "142": {"class_type": "LoraLoaderModelOnly", "inputs": {"lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors", "strength_model": 0.75, "model": ["129", 0]}}}}, {"id": "img2vid_minimax_h3", "name": "Image2Video MiniMax H3", "nodes": {"92": {"class_type": "SaveVideo", "inputs": {"filename_prefix": "video/MiniMax_H3_I2V", "format": "auto", "codec": "auto", "video": ["132", 0]}}, "114": {"class_type": "LoadImage", "inputs": {"image": "example.png"}}, "121": {"class_type": "VAELoader", "inputs": {"vae_name": "MiniMax\\minimax_h3_video_vae_fp16.safetensors"}}, "122": {"class_type": "VAELoader", "inputs": {"vae_name": "MiniMax\\minimax_h3_audio_vae_fp32.safetensors"}}, "123": {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["127", 0], "vae": ["122", 0]}}, "124": {"class_type": "VAEDecode", "inputs": {"samples": ["127", 0], "vae": ["121", 0]}}, "125": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "res_multistep"}}, "126": {"class_type": "BasicScheduler", "inputs": {"scheduler": "simple", "steps": 8, "denoise": 1.0, "model": ["142", 0]}}, "127": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["131", 0], "guider": ["128", 0], "sampler": ["125", 0], "sigmas": ["126", 0], "latent_image": ["133", 1]}}, "128": {"class_type": "BasicGuider", "inputs": {"model": ["142", 0], "conditioning": ["133", 0]}}, "129": {"class_type": "UNETLoader", "inputs": {"unet_name": "MiniMax\\minimax_h3_fl2va_pruned_int8_convrot.safetensors", "weight_dtype": "default"}}, "130": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "type": "minimax", "device": "cpu"}}, "131": {"class_type": "RandomNoise", "inputs": {"noise_seed": 42}}, "132": {"class_type": "CreateVideo", "inputs": {"fps": 24.0, "bit_depth": 8, "color_space": "sRGB", "codec": "none", "images": ["124", 0], "audio": ["123", 0]}}, "133": {"class_type": "MiniMaxH3ImageToVideo", "inputs": {"prompt": "镜头缓慢推进，主体自然动作，光影稳定", "width": 480, "height": 864, "length": ["134", 1], "clip": ["130", 0], "vae": ["121", 0], "first_frame": ["114", 0]}}, "134": {"class_type": "ComfyMathExpression", "inputs": {"expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17", "values.a": ["135", 0]}}, "135": {"class_type": "PrimitiveFloat", "inputs": {"value": 8}}, "142": {"class_type": "LoraLoaderModelOnly", "inputs": {"lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors", "strength_model": 0.75, "model": ["129", 0]}}}}, {"id": "minimax_h3_firstlast", "name": "MiniMax H3 首尾帧视频（8s 串联段）", "nodes": {"92": {"class_type": "SaveVideo", "inputs": {"filename_prefix": "video/MiniMax_H3_FLF", "format": "auto", "codec": "auto", "video": ["132", 0]}}, "114": {"class_type": "LoadImage", "inputs": {"image": "example.png"}}, "115": {"class_type": "LoadImage", "inputs": {"image": "example.png"}}, "121": {"class_type": "VAELoader", "inputs": {"vae_name": "MiniMax\\minimax_h3_video_vae_fp16.safetensors"}}, "122": {"class_type": "VAELoader", "inputs": {"vae_name": "MiniMax\\minimax_h3_audio_vae_fp32.safetensors"}}, "123": {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["127", 0], "vae": ["122", 0]}}, "124": {"class_type": "VAEDecode", "inputs": {"samples": ["127", 0], "vae": ["121", 0]}}, "125": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "res_multistep"}}, "126": {"class_type": "BasicScheduler", "inputs": {"scheduler": "simple", "steps": 8, "denoise": 1.0, "model": ["142", 0]}}, "127": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["131", 0], "guider": ["128", 0], "sampler": ["125", 0], "sigmas": ["126", 0], "latent_image": ["133", 1]}}, "128": {"class_type": "BasicGuider", "inputs": {"model": ["142", 0], "conditioning": ["133", 0]}}, "129": {"class_type": "UNETLoader", "inputs": {"unet_name": "MiniMax\\minimax_h3_fl2va_pruned_int8_convrot.safetensors", "weight_dtype": "default"}}, "130": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "type": "minimax", "device": "cpu"}}, "131": {"class_type": "RandomNoise", "inputs": {"noise_seed": 42}}, "132": {"class_type": "CreateVideo", "inputs": {"fps": 24.0, "bit_depth": 8, "color_space": "sRGB", "codec": "none", "images": ["124", 0], "audio": ["123", 0]}}, "133": {"class_type": "MiniMaxH3ImageToVideo", "inputs": {"prompt": "同一镜头连续拍摄，人物与场景保持一致，镜头平稳运动，光影稳定", "width": 480, "height": 864, "length": ["134", 1], "clip": ["130", 0], "vae": ["121", 0], "first_frame": ["114", 0], "last_frame": ["115", 0]}}, "134": {"class_type": "ComfyMathExpression", "inputs": {"expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17", "values.a": ["135", 0]}}, "135": {"class_type": "PrimitiveFloat", "inputs": {"value": 8}}, "142": {"class_type": "LoraLoaderModelOnly", "inputs": {"lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors", "strength_model": 0.75, "model": ["129", 0]}}, "143": {"class_type": "ImageFromBatch", "inputs": {"image": ["124", 0], "batch_index": -1, "length": 1}}, "144": {"class_type": "SaveImage", "inputs": {"images": ["143", 0], "filename_prefix": "video/MiniMax_H3_FLF_last"}}}}, {"id": "minimax_h3_ref2vid", "name": "MiniMax H3 参考图视频（角色身份锚定）", "nodes": {"92": {"class_type": "SaveVideo", "inputs": {"filename_prefix": "video/MiniMax_H3_REF", "format": "auto", "codec": "auto", "video": ["132", 0]}}, "114": {"class_type": "LoadImage", "inputs": {"image": "example.png"}}, "121": {"class_type": "VAELoader", "inputs": {"vae_name": "MiniMax\\minimax_h3_video_vae_fp16.safetensors"}}, "140": {"class_type": "VAELoader", "inputs": {"vae_name": "MiniMax\\minimax_h3_audio_vae_fp32.safetensors"}}, "141": {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["127", 0], "vae": ["140", 0]}}, "124": {"class_type": "VAEDecode", "inputs": {"samples": ["127", 0], "vae": ["121", 0]}}, "125": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "res_multistep"}}, "126": {"class_type": "BasicScheduler", "inputs": {"scheduler": "simple", "steps": 8, "denoise": 1.0, "model": ["142", 0]}}, "127": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["131", 0], "guider": ["128", 0], "sampler": ["125", 0], "sigmas": ["126", 0], "latent_image": ["133", 1]}}, "128": {"class_type": "BasicGuider", "inputs": {"model": ["142", 0], "conditioning": ["133", 0]}}, "129": {"class_type": "UNETLoader", "inputs": {"unet_name": "MiniMax\\minimax_h3_fl2va_pruned_int8_convrot.safetensors", "weight_dtype": "default"}}, "130": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "type": "minimax", "device": "cpu"}}, "131": {"class_type": "RandomNoise", "inputs": {"noise_seed": 42}}, "132": {"class_type": "CreateVideo", "inputs": {"fps": 24.0, "bit_depth": 8, "color_space": "sRGB", "codec": "none", "images": ["124", 0], "audio": ["141", 0]}}, "133": {"class_type": "MiniMaxH3ReferenceToVideo", "inputs": {"prompt": "电影感真人实拍，主体按参考图保持一致，镜头平稳运动，光影自然", "width": 480, "height": 864, "length": ["134", 1], "ref_image_size": "match", "clip": ["130", 0], "vae": ["121", 0], "ref_images.ref_image_0": ["114", 0]}}, "134": {"class_type": "ComfyMathExpression", "inputs": {"expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17", "values.a": ["135", 0]}}, "135": {"class_type": "PrimitiveFloat", "inputs": {"value": 8}}, "142": {"class_type": "LoraLoaderModelOnly", "inputs": {"lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors", "strength_model": 0.75, "model": ["129", 0]}}, "143": {"class_type": "ImageFromBatch", "inputs": {"image": ["124", 0], "batch_index": -1, "length": 1}}, "144": {"class_type": "SaveImage", "inputs": {"images": ["143", 0], "filename_prefix": "video/MiniMax_H3_REF_last"}}}}]};
+
+let current = 0, scale = 0.8, panX = 60, panY = 30;
+let nodePos = {}, selected = null, edited = {};
+
+const CAT = c => /Loader/.test(c) ? 'cat-load' : /Sampler|Scheduler|Noise|Guider/.test(c) ? 'cat-sample'
+  : /CLIP|Condition|Encode|MathExpression|Primitive/.test(c) ? 'cat-cond'
+  : /MiniMax/.test(c) ? 'cat-h3' : /Video|Decode|Save/.test(c) ? 'cat-video' : 'cat-other';
+const CATCN = c => ({'cat-load':'加载', 'cat-sample':'采样', 'cat-cond':'条件/编码', 'cat-h3':'H3 核心',
+  'cat-video':'视频输出', 'cat-math':'计算', 'cat-other':'其他'})[CAT(c)] || '其他';
+
+function initTabs() {
+  const tabs = document.getElementById('tabs');
+  DATA.workflows.forEach((wf, i) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (i === 0 ? ' active' : '');
+    b.textContent = wf.name;
+    b.onclick = () => { current = i; edited = {}; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); b.classList.add('active'); render(); };
+    tabs.appendChild(b);
+  });
+  const b = document.createElement('button');
+  b.className = 'tab'; b.textContent = '⊕ 24秒串联总览';
+  b.onclick = () => { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); b.classList.add('active'); showChain(); };
+  tabs.appendChild(b);
+}
+
+function wf() { return DATA.workflows[current]; }
+function nodesOf() { const w = wf(); return Object.entries(w.nodes).filter(([, n]) => n && n.class_type); }
+function connsOf() {
+  const out = [];
+  nodesOf().forEach(([nid, n]) => Object.entries(n.inputs || {}).forEach(([k, v]) => {
+    if (Array.isArray(v) && v.length === 2 && (typeof v[0] === 'string' || typeof v[0] === 'number') && typeof v[1] === 'number')
+      out.push({ from: String(v[0]), fromSlot: v[1], to: nid, toPort: k });
+  }));
+  return out;
+}
+
+function autoLayout(nodes, conns) {
+  const ids = nodes.map(([id]) => id), set = new Set(ids);
+  const indeg = {}, adj = {};
+  ids.forEach(id => { indeg[id] = 0; adj[id] = []; });
+  conns.forEach(c => { if (set.has(c.from)) { indeg[c.to]++; adj[c.from].push(c.to); } });
+  const layer = {}, q = ids.filter(id => indeg[id] === 0);
+  q.forEach(id => layer[id] = 0);
+  let queue = [...q];
+  while (queue.length) {
+    const id = queue.shift();
+    adj[id].forEach(t => { layer[t] = Math.max(layer[t] || 0, layer[id] + 1); if (--indeg[t] === 0) queue.push(t); });
+  }
+  const byL = {};
+  ids.forEach(id => { const L = layer[id] || 0; (byL[L] = byL[L] || []).push(id); });
+  const pos = {};
+  Object.entries(byL).forEach(([L, list]) => list.forEach((id, i) => { pos[id] = { x: 40 + L * 260, y: 40 + i * 132 }; }));
+  return pos;
+}
+
+function render() {
+  document.getElementById('chainView').style.display = 'none';
+  document.querySelector('main').style.display = 'flex';
+  const world = document.getElementById('world');
+  const nodes = nodesOf(), conns = connsOf();
+  nodePos = autoLayout(nodes, conns);
+  world.innerHTML = '';
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'edges');
+  svg.setAttribute('width', '4000'); svg.setAttribute('height', '3000');
+  world.appendChild(svg);
+
+  nodes.forEach(([nid, n]) => {
+    const div = document.createElement('div');
+    div.className = 'node';
+    div.dataset.id = nid;
+    const params = Object.entries(n.inputs || {}).filter(([, v]) => !(Array.isArray(v) && v.length === 2));
+    const links = Object.entries(n.inputs || {}).filter(([k, v]) => Array.isArray(v) && v.length === 2);
+    div.innerHTML = `<div class="head ${CAT(n.class_type)}"><span>${n.class_type}</span><span class="nid">#${nid} ${CATCN(n.class_type)}</span></div>
+      <div class="body">
+        ${links.map(([k, v]) => `<div class="link">⇦ ${k} <i>← #${v[0]}</i></div>`).join('')}
+        ${params.map(([k, v]) => `<div class="param"><span>${k}:</span><b title="${String(v).replace(/"/g,'&quot;')}">${String(v)}</b></div>`).join('')}
+      </div>`;
+    const p = nodePos[nid];
+    div.style.left = p.x + 'px'; div.style.top = p.y + 'px';
+    div.addEventListener('mousedown', e => startDragNode(e, nid, div));
+    div.addEventListener('click', () => selectNode(nid));
+    world.appendChild(div);
+  });
+
+  requestAnimationFrame(drawEdges);
+  selectNode(null);
+  applyTransform();
+}
+
+function drawEdges() {
+  const svg = document.querySelector('#world svg.edges');
+  if (!svg) return;
+  const conns = connsOf();
+  svg.innerHTML = conns.map(c => {
+    const a = nodePos[c.from], b = nodePos[c.to];
+    if (!a || !b) return '';
+    const x1 = a.x + 216, y1 = a.y + 26, x2 = b.x, y2 = b.y + 26;
+    const dx = Math.max(50, Math.abs(x2 - x1) * 0.45);
+    const color = /first_frame|last_frame|image/.test(c.toPort) ? '#e08a3c'
+      : /prompt|clip/.test(c.toPort) ? '#3a6a8a' : /model/.test(c.toPort) ? '#7a4a9e' : '#4f8cff';
+    return `<path d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}" fill="none" stroke="${color}" stroke-width="1.6" opacity=".75"/>
+      <circle cx="${x2}" cy="${y2}" r="3.2" fill="${color}"/>`;
+  }).join('');
+}
+
+function selectNode(nid) {
+  selected = nid;
+  document.querySelectorAll('.node').forEach(n => n.classList.toggle('selected', n.dataset.id === nid));
+  const side = document.getElementById('side');
+  if (!nid) { side.innerHTML = '<h2>节点详情</h2><div class="sub">点击画布上的节点查看 / 编辑参数。修改后用顶部按钮导出 JSON。</div>'; return; }
+  const nodes = Object.fromEntries(nodesOf());
+  const n = nodes[nid];
+  const editable = Object.entries(n.inputs || {}).filter(([, v]) => !(Array.isArray(v) && v.length === 2));
+  side.innerHTML = `<h2>${n.class_type}</h2><div class="sub">#${nid} · ${CATCN(n.class_type)} · ${wf().name}</div>
+    ${editable.map(([k, v]) => `<div class="field"><label>${k}</label>${
+      String(v).length > 36 ? `<textarea data-k="${k}">${String(v)}</textarea>` : `<input data-k="${k}" value="${String(v).replace(/"/g,'&quot;')}"/>`
+    }</div>`).join('')}`;
+  side.querySelectorAll('[data-k]').forEach(el => el.addEventListener('change', () => {
+    edited[nid] = edited[nid] || {};
+    edited[nid][el.dataset.k] = el.value;
+    toast('已记录修改（导出时生效）');
+  }));
+}
+
+function startDragNode(e, nid, div) {
+  if (e.button !== 0) return;
+  e.stopPropagation();
+  const sx = e.clientX, sy = e.clientY, ox = nodePos[nid].x, oy = nodePos[nid].y;
+  const move = ev => {
+    nodePos[nid].x = ox + (ev.clientX - sx) / scale;
+    nodePos[nid].y = oy + (ev.clientY - sy) / scale;
+    div.style.left = nodePos[nid].x + 'px'; div.style.top = nodePos[nid].y + 'px';
+    drawEdges();
+  };
+  const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
+  window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+}
+
+const wrap = document.getElementById('canvasWrap');
+wrap.addEventListener('mousedown', e => {
+  if (e.target.closest('.node')) return;
+  wrap.classList.add('panning');
+  const sx = e.clientX, sy = e.clientY, ox = panX, oy = panY;
+  const move = ev => { panX = ox + ev.clientX - sx; panY = oy + ev.clientY - sy; applyTransform(); };
+  const up = () => { wrap.classList.remove('panning'); window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
+  window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+});
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = wrap.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const f = e.deltaY < 0 ? 1.1 : 0.9, ns = Math.min(2, Math.max(0.15, scale * f));
+  panX = mx - (mx - panX) * (ns / scale); panY = my - (my - panY) * (ns / scale);
+  scale = ns; applyTransform();
+}, { passive: false });
+
+function applyTransform() {
+  document.getElementById('world').style.transform = `translate(${panX}px,${panY}px) scale(${scale})`;
+}
+function buildPrompt() {
+  // 组装纯净 API 格式（仅节点字典），应用右栏已修改的参数
+  const w = wf(), nodes = Object.fromEntries(nodesOf()), prompt = {};
+  Object.entries(nodes).forEach(([nid, n]) => {
+    const clone = JSON.parse(JSON.stringify(n));
+    if (edited[nid]) Object.assign(clone.inputs, edited[nid]);
+    prompt[nid] = clone;
+  });
+  return prompt;
+}
+document.getElementById('btnFit').onclick = () => {
+  const xs = Object.values(nodePos), maxX = Math.max(...xs.map(p => p.x + 216)), maxY = Math.max(...xs.map(p => p.y + 120));
+  const r = wrap.getBoundingClientRect();
+  scale = Math.min(1.2, Math.min((r.width - 40) / maxX, (r.height - 40) / maxY));
+  panX = 24; panY = 24; applyTransform();
+};
+document.getElementById('btnExport').onclick = () => {
+  const w = wf();
+  const blob = new Blob([JSON.stringify(buildPrompt(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = w.id + '_edited.json'; a.click();
+  toast('已导出纯净 API 格式 ' + a.download + '（可拖入 8188 画布加载）');
+};
+document.getElementById('btnSubmit').onclick = async () => {
+  if (!confirm('将当前工作流（含已修改参数）直接提交到 ComfyUI 8188 队列执行？\n注意：此路径绕过 8080 任务调度器，进度请在 8188 界面查看。')) return;
+  try {
+    const res = await fetch('/api/v1/comfyui/prompt', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ workflow: buildPrompt(), client_id: 'workflow-editor' }),
+    });
+    const d = await res.json();
+    if (!res.ok || d.success === false) throw new Error(JSON.stringify(d.error || d, null, 1).slice(0, 300));
+    const pid = (d.data && d.data.prompt_id) || d.prompt_id;
+    toast('已提交 8188，prompt_id: ' + pid);
+    window.open('http://127.0.0.1:8188/history/' + pid, '_blank');
+  } catch (err) {
+    alert('提交失败：\n' + (err.message || err));
+  }
+};
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
+
+function showChain() {
+  document.querySelector('main').style.display = 'none';
+  const v = document.getElementById('chainView');
+  v.style.display = 'block';
+  v.innerHTML = `
+    <h2>24 秒三段串联 · 节点级流程总览</h2>
+    <div class="tip">一次发送 → 8080 调度器按顺序执行 → 每段生成后抽尾帧 → 拼接成片（任务 T-XXXX，keyframe 模式为你的 6 张独立首尾帧）</div>
+    <div class="segRow">
+      <div class="chip frame"><b>S1 首/尾</b><span>pasted-…-1/2.png</span></div>
+      <span class="arrow">→</span>
+      <div class="chip gen"><b>段1 · 8s/192帧</b><span>MiniMaxH3ImageToVideo + turbo LoRA 8步</span></div>
+      <span class="arrow">→</span>
+      <div class="chip seam"><b>抽尾帧</b><span>ffmpeg 最后一帧 → input/seg1_last.png</span></div>
+      <span class="arrow">→</span>
+      <div class="chip gen"><b>段2 · 8s/192帧</b><span>同上，seed +101</span></div>
+      <span class="arrow">→</span>
+      <div class="chip seam"><b>抽尾帧</b><span>→ input/seg2_last.png</span></div>
+      <span class="arrow">→</span>
+      <div class="chip gen"><b>段3 · 8s/192帧</b><span>同上，seed +101</span></div>
+      <span class="arrow">→</span>
+      <div class="chip final"><b>ffmpeg concat</b><span>576 帧 / 24.000s 成片 + 资产登记</span></div>
+    </div>
+    <div class="segRow" style="margin-top:26px">
+      <div class="chip frame"><b>keyframe 模式帧分配</b><span>6 张图两两配对</span></div>
+      <div class="chip"><b>段1</b><span>S1首 + S1尾</span></div>
+      <div class="chip"><b>段2</b><span>S2首 + S2尾</span></div>
+      <div class="chip"><b>段3</b><span>S3首 + S3尾</span></div>
+      <div class="chip seam"><b>auto 模式（1张图）</b><span>开场首帧 → 后续段用真实尾帧（像素级无缝）</span></div>
+    </div>
+    <div class="legend">
+      <b>两段工作流在 8188 中的节点构成：</b><br/>
+      img2vid_minimax_h3（auto）：LoadImage → MiniMaxH3ImageToVideo → SamplerCustomAdvanced → VAEDecode/CreateVideo → SaveVideo<br/>
+      minimax_h3_firstlast（keyframe）：LoadImage ×2（首帧+尾帧）→ MiniMaxH3ImageToVideo(first/last) → … → SaveVideo + SaveImage(尾帧导出)<br/>
+      公共底座：UNETLoader(H3 fl2va int8) + LoraLoaderModelOnly(turbo 8步 0.75) + CLIPLoader(qwen3vl 32b) + 双 VAELoader(画面 fp16 / 音轨 fp32)
+    </div>`;
+}
+
+initTabs();
+render();
+</script>
+</body>
+</html>

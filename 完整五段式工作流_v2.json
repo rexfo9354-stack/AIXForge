@@ -1,0 +1,882 @@
+{
+  "prompt": {
+    "2": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "MiniMax\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "3": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "model": [
+          "2",
+          0
+        ],
+        "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+        "strength_model": 0.75
+      }
+    },
+    "4": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
+        "device": "default"
+      }
+    },
+    "5": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "MiniMax\\minimax_h3_video_vae_fp16.safetensors"
+      }
+    },
+    "6": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "MiniMax\\minimax_h3_audio_vae_fp32.safetensors"
+      }
+    },
+    "7": {
+      "class_type": "ResolutionSelector",
+      "inputs": {
+        "aspect_ratio": "16:9 (Widescreen)",
+        "megapixels": 0.4,
+        "multiple": 32
+      }
+    },
+    "8": {
+      "class_type": "PrimitiveFloat",
+      "inputs": {
+        "value": 8.0
+      }
+    },
+    "9": {
+      "class_type": "ComfyMathExpression",
+      "inputs": {
+        "expression": "max(5,round(a*24))+(5-(max(5, round(a * 24))%17))%17",
+        "values.a": [
+          "8",
+          0
+        ]
+      }
+    },
+    "SAMPLER_K": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "res_multistep"
+      }
+    },
+    "1010": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot1_start.png"
+      }
+    },
+    "1011": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot1_end.png"
+      }
+    },
+    "1012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "prompt": "subject_definitions:\n<Subject 1> is the bride, a Chinese woman in her late twenties wearing a red Chinese wedding dress with intricate gold embroidery and a golden floral crown, red lips, eyes slightly lowered with gentle sadness; her manner is gentle and restrained.\n<Subject 2> is the groom, a Chinese man in his late twenties wearing a dark navy blue suit with wine red tie and a red rose boutonniere, smiling slightly with lips closed.\n<Subject 3> is the empty golden Chiavari banquet chair with large bouquet of white roses draped over the backrest.\n\nscenes:\n<scene> at a luxurious Chinese wedding banquet hall, main table covered with rich red tablecloth, warm glowing chandelier lighting hanging from high ceiling, blurred guests in formal attire at background tables. Medium shot at start showing both <Subject 1> and <Subject 2> sitting together, then camera slowly pushes in toward <Subject 3>, ending tight on the white roses and phone stand. Cinematic lighting, shallow depth of field, elegant emotional atmosphere. No text, no phone screen content.",
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_image_size": "match",
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "ref_images.ref_image_0": [
+          "1010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "1011",
+          0
+        ]
+      }
+    },
+    "1013": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 948775
+      }
+    },
+    "1014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "1012",
+          0
+        ]
+      }
+    },
+    "1016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0,
+        "model": [
+          "2",
+          0
+        ]
+      }
+    },
+    "1017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "1013",
+          0
+        ],
+        "guider": [
+          "1014",
+          0
+        ],
+        "sampler": [
+          "SAMPLER_K",
+          0
+        ],
+        "sigmas": [
+          "1016",
+          0
+        ],
+        "latent_image": [
+          "1012",
+          1
+        ]
+      }
+    },
+    "1018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "1017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "1019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "1017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "1020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "fps": 24.0,
+        "bit_depth": 8,
+        "color_space": "sRGB",
+        "codec": "none",
+        "images": [
+          "1018",
+          0
+        ],
+        "audio": [
+          "1019",
+          0
+        ]
+      }
+    },
+    "1021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "filename_prefix": "空位40s/段1",
+        "format": "auto",
+        "codec": "auto",
+        "video": [
+          "1020",
+          0
+        ]
+      }
+    },
+    "2010": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot2_start.png"
+      }
+    },
+    "2011": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot2_end.png"
+      }
+    },
+    "2012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "prompt": "subject_definitions:\n<Subject 1> is the bride, a Chinese woman in her late twenties wearing a red Chinese wedding dress with gold embroidery and a golden floral crown, eyes slightly reddened on the verge of tears.\n<Subject 2> is the groom, a Chinese man in dark navy blue suit with wine red tie, his hand gently covering hers from the side.\n\nscenes:\n<scene> at the wedding banquet, extreme close-up side profile of <Subject 1>, background completely blurred in bokeh. She picks up a smartphone with trembling fingers. Phone screen lights up casting soft blue glow on her cheek. <Subject 2>'s hand reaches in and covers hers, nodding softly behind her. Her thumb hovers then presses dial button. Warm soft side lighting, cinematic shallow depth of field, intimate emotional tension. No text on phone screen.",
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_image_size": "match",
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "ref_images.ref_image_0": [
+          "2010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "2011",
+          0
+        ]
+      }
+    },
+    "2013": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 190448
+      }
+    },
+    "2014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "2012",
+          0
+        ]
+      }
+    },
+    "2016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0,
+        "model": [
+          "2",
+          0
+        ]
+      }
+    },
+    "2017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "2013",
+          0
+        ],
+        "guider": [
+          "2014",
+          0
+        ],
+        "sampler": [
+          "SAMPLER_K",
+          0
+        ],
+        "sigmas": [
+          "2016",
+          0
+        ],
+        "latent_image": [
+          "2012",
+          1
+        ]
+      }
+    },
+    "2018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "2017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "2019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "2017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "2020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "fps": 24.0,
+        "bit_depth": 8,
+        "color_space": "sRGB",
+        "codec": "none",
+        "images": [
+          "2018",
+          0
+        ],
+        "audio": [
+          "2019",
+          0
+        ]
+      }
+    },
+    "2021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "filename_prefix": "空位40s/段2",
+        "format": "auto",
+        "codec": "auto",
+        "video": [
+          "2020",
+          0
+        ]
+      }
+    },
+    "3010": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot3_start.png"
+      }
+    },
+    "3011": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot3_end.png"
+      }
+    },
+    "3012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "prompt": "subject_definitions:\n<Subject 1> is the empty golden Chiavari banquet chair with white rose bouquet draped over backrest.\n<Subject 2> is the bride's red wedding dress hem, only visible at the very bottom edge of frame.\n\nscenes:\n<scene> at the wedding banquet, low angle close-up of <Subject 1>. A simple phone stand in front with smartphone resting - the phone vibrates slightly causing white rose petals to tremble. At the very bottom edge, a small glimpse of <Subject 2> catches warm light. Camera slightly shifts then settles on white roses and vibrating phone. Warm soft golden lighting. Quiet, suspenseful, anticipatory atmosphere. No faces visible except red dress edge. No text on phone screen.",
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_image_size": "match",
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "ref_images.ref_image_0": [
+          "3010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "3011",
+          0
+        ]
+      }
+    },
+    "3013": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 197237
+      }
+    },
+    "3014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "3012",
+          0
+        ]
+      }
+    },
+    "3016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0,
+        "model": [
+          "2",
+          0
+        ]
+      }
+    },
+    "3017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "3013",
+          0
+        ],
+        "guider": [
+          "3014",
+          0
+        ],
+        "sampler": [
+          "SAMPLER_K",
+          0
+        ],
+        "sigmas": [
+          "3016",
+          0
+        ],
+        "latent_image": [
+          "3012",
+          1
+        ]
+      }
+    },
+    "3018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "3017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "3019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "3017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "3020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "fps": 24.0,
+        "bit_depth": 8,
+        "color_space": "sRGB",
+        "codec": "none",
+        "images": [
+          "3018",
+          0
+        ],
+        "audio": [
+          "3019",
+          0
+        ]
+      }
+    },
+    "3021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "filename_prefix": "空位40s/段3",
+        "format": "auto",
+        "codec": "auto",
+        "video": [
+          "3020",
+          0
+        ]
+      }
+    },
+    "4010": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot4_start.png"
+      }
+    },
+    "4011": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot4_end.png"
+      }
+    },
+    "4012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "prompt": "subject_definitions:\n<Subject 1> is the bride, a Chinese woman in her late twenties wearing a red Chinese wedding dress with gold embroidery and golden floral crown, seen in profile.\n<Subject 2> is the groom, a Chinese man in dark navy blue suit with wine red tie.\n\nscenes:\n<scene> close-up side profile of <Subject 1> at wedding banquet. She presses smartphone firmly to her ear with one hand. Phone screen light illuminates half her face. At first eyes calm and hopeful, then suddenly they widen with shock. Tears silently slide down her cheek one by one. She presses her other hand firmly to her mouth to suppress sobs. From right edge, <Subject 2> gently leans in toward her, reaching his hand to grip the back of the empty golden chair. Warm soft glowing cinematic lighting. Camera slowly pushes in. Emotional breakdown, restrained grief. No text on phone screen.",
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_image_size": "match",
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "ref_images.ref_image_0": [
+          "4010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "4011",
+          0
+        ]
+      }
+    },
+    "4013": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 754984
+      }
+    },
+    "4014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "4012",
+          0
+        ]
+      }
+    },
+    "4016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0,
+        "model": [
+          "2",
+          0
+        ]
+      }
+    },
+    "4017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "4013",
+          0
+        ],
+        "guider": [
+          "4014",
+          0
+        ],
+        "sampler": [
+          "SAMPLER_K",
+          0
+        ],
+        "sigmas": [
+          "4016",
+          0
+        ],
+        "latent_image": [
+          "4012",
+          1
+        ]
+      }
+    },
+    "4018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "4017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "4019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "4017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "4020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "fps": 24.0,
+        "bit_depth": 8,
+        "color_space": "sRGB",
+        "codec": "none",
+        "images": [
+          "4018",
+          0
+        ],
+        "audio": [
+          "4019",
+          0
+        ]
+      }
+    },
+    "4021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "filename_prefix": "空位40s/段4",
+        "format": "auto",
+        "codec": "auto",
+        "video": [
+          "4020",
+          0
+        ]
+      }
+    },
+    "5010": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot5_start.png"
+      }
+    },
+    "5011": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "kongwei_scenes/shot5_end.png"
+      }
+    },
+    "5012": {
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "inputs": {
+        "prompt": "subject_definitions:\n<Subject 1> is the bride, a Chinese woman wearing red Chinese wedding dress with golden floral crown, eyes still wet but calm.\n<Subject 2> is the groom, a Chinese man in dark navy blue suit with wine red tie and red rose boutonniere.\n<Subject 3> is the empty golden Chiavari banquet chair with white rose bouquet.\n\nscenes:\n<scene> at wedding banquet. <Subject 1> gently places smartphone down on <Subject 3> next to white roses. <Subject 1> and <Subject 2> both raise crystal champagne glasses together in toast. They bow heads slightly toward <Subject 3>. Warm soft spotlight focuses on <Subject 3> creating gentle glow. Blurred guests in background rise to feet raising glasses. Camera slowly pulls back from medium close-up to wider shot. Entire image gradually fades to pure white at end. Reverent, gentle, hopeful. No text anywhere.",
+        "width": [
+          "7",
+          0
+        ],
+        "height": [
+          "7",
+          1
+        ],
+        "length": [
+          "9",
+          1
+        ],
+        "ref_image_size": "match",
+        "clip": [
+          "4",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ],
+        "audio_vae": [
+          "6",
+          0
+        ],
+        "ref_images.ref_image_0": [
+          "5010",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "5011",
+          0
+        ]
+      }
+    },
+    "5013": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 155217
+      }
+    },
+    "5014": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "3",
+          0
+        ],
+        "conditioning": [
+          "5012",
+          0
+        ]
+      }
+    },
+    "5016": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0,
+        "model": [
+          "2",
+          0
+        ]
+      }
+    },
+    "5017": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "5013",
+          0
+        ],
+        "guider": [
+          "5014",
+          0
+        ],
+        "sampler": [
+          "SAMPLER_K",
+          0
+        ],
+        "sigmas": [
+          "5016",
+          0
+        ],
+        "latent_image": [
+          "5012",
+          1
+        ]
+      }
+    },
+    "5018": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "5017",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "5019": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "5017",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "5020": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "fps": 24.0,
+        "bit_depth": 8,
+        "color_space": "sRGB",
+        "codec": "none",
+        "images": [
+          "5018",
+          0
+        ],
+        "audio": [
+          "5019",
+          0
+        ]
+      }
+    },
+    "5021": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "filename_prefix": "空位40s/段5",
+        "format": "auto",
+        "codec": "auto",
+        "video": [
+          "5020",
+          0
+        ]
+      }
+    }
+  }
+}

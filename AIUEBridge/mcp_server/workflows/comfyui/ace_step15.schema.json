@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "required": ["prompt"],
+  "additionalProperties": false,
+  "properties": {
+    "prompt": {
+      "type": "string",
+      "description": "风格与配器标签（英文标签效果最稳，逗号分隔）"
+    },
+    "lyrics": {
+      "type": "string",
+      "default": "",
+      "description": "歌词；留空 = 纯 BGM。段落标签 [Verse] [Chorus]，中文歌词配合 language=zh"
+    },
+    "duration": {"type": "number", "minimum": 5, "maximum": 1000, "default": 30, "description": "歌曲时长（秒）"},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295, "default": 31},
+    "steps": {"type": "integer", "minimum": 1, "maximum": 50, "default": 8, "description": "Turbo 默认 8 步"},
+    "cfg": {"type": "number", "minimum": 0, "maximum": 10, "default": 1.0, "description": "DiT CFG，Turbo 用 1.0"},
+    "cfg_scale": {"type": "number", "minimum": 0, "maximum": 10, "default": 2.0, "description": "规划 LM 引导强度"},
+    "temperature": {"type": "number", "minimum": 0, "maximum": 2, "default": 0.85, "description": "LM 采样温度"},
+    "bpm": {"type": "integer", "minimum": 10, "maximum": 300, "default": 80},
+    "language": {"type": "string", "default": "en", "description": "歌词语言：zh / en / jp / kr 等"},
+    "keyscale": {"type": "string", "default": "C major", "description": "如 C major、E minor"},
+    "timesignature": {"type": "string", "default": "4", "description": "拍号，4/4 最常用"}
+  },
+  "examples": [
+    {
+      "prompt": "warm mandopop, soft female vocal, acoustic guitar, gentle piano, 80 BPM, clean mix, emotional, smooth chorus",
+      "lyrics": "",
+      "duration": 30,
+      "seed": 31,
+      "language": "zh"
+    }
+  ],
+  "x-comfyui": {
+    "mapping": {
+      "prompt": {"node": "94", "input": "tags"},
+      "lyrics": {"node": "94", "input": "lyrics"},
+      "cfg": {"node": "3", "input": "cfg"},
+      "steps": {"node": "3", "input": "steps"},
+      "cfg_scale": {"node": "94", "input": "cfg_scale"},
+      "temperature": {"node": "94", "input": "temperature"},
+      "bpm": {"node": "94", "input": "bpm"},
+      "language": {"node": "94", "input": "language"},
+      "keyscale": {"node": "94", "input": "keyscale"},
+      "timesignature": {"node": "94", "input": "timesignature"}
+    },
+    "outputs": {"node": "106"},
+    "limits": {"formats": ["FLAC"], "max_duration": 1000},
+    "dependencies": {
+      "models": ["ace_step_1.5_turbo_aio.safetensors"],
+      "custom_nodes": []
+    }
+  }
+}

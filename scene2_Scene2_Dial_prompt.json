@@ -1,0 +1,69 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "bride.png"
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "groom.png"
+      }
+    },
+    "3": {
+      "class_type": "BatchImagesNode",
+      "inputs": {
+        "image0": [
+          "1",
+          0
+        ],
+        "image1": [
+          "2",
+          0
+        ]
+      }
+    },
+    "4": {
+      "class_type": "KlingOmniProImageToVideoNode",
+      "inputs": {
+        "model_name": "kling-v3-omni",
+        "prompt": "Extreme close-up side profile shot of a beautiful young Chinese bride in her elaborate red Chinese wedding dress with golden floral crown. Her eyes are slightly reddened, on the verge of tears - emotional but controlled. The background is completely blurred in beautiful bokeh effect. She picks up a modern smartphone with both hands - her fingers are slightly trembling. The phone screen lights up casting a soft cool blue glow on her cheek and jawline. From the edge of frame, the groom's strong, gentle hand reaches in and covers hers from the side - a comforting gesture. He nods slightly behind her. Her thumb hovers then gently presses the dial button. Her lips barely move once. Warm soft side lighting on her face. Cinematic shallow depth of field, intimate close-up, emotional tension. No text or contact information visible on phone screen.",
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "reference_images": [
+          "3",
+          0
+        ],
+        "resolution": "1080p",
+        "storyboards": {
+          "key": "disabled",
+          "inputs": {}
+        },
+        "generate_audio": false,
+        "seed": 12345
+      }
+    },
+    "5": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "4",
+          0
+        ],
+        "filename_prefix": "Scene2_Dial",
+        "format": {
+          "key": "mp4",
+          "inputs": {}
+        },
+        "codec": {
+          "key": "h264",
+          "inputs": {
+            "preset": "medium"
+          }
+        }
+      }
+    }
+  }
+}

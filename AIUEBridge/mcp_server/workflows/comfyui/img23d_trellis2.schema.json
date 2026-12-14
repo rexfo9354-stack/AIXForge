@@ -1,0 +1,103 @@
+{
+  "type": "object",
+  "required": [
+    "image"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "prompt": {
+      "type": "string",
+      "description": "创作描述（仅作任务记录，图生3D 以输入图片为准）"
+    },
+    "image": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ComfyUI input 目录中的首帧/正面图片文件名"
+    },
+    "texture_size": {
+      "type": "integer",
+      "minimum": 512,
+      "maximum": 4096,
+      "default": 4096,
+      "description": "烘焙贴图尺寸"
+    },
+    "target_resolution": {
+      "type": "integer",
+      "minimum": 256,
+      "maximum": 2048,
+      "default": 1024,
+      "description": "形状上采样分辨率"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295,
+      "default": 42,
+      "description": "随机种子"
+    },
+    "filename_prefix": {
+      "type": "string",
+      "default": "3d/ComfyUI",
+      "description": "3D 文件输出前缀"
+    }
+  },
+  "examples": [
+    {
+      "prompt": "将参考图转换为可编辑的 3D 模型",
+      "image": "image (9).png",
+      "texture_size": 4096,
+      "target_resolution": 1024,
+      "seed": 42,
+      "filename_prefix": "3d/ComfyUI"
+    }
+  ],
+  "x-comfyui": {
+    "mapping": {
+      "image": {
+        "node": "52",
+        "input": "image"
+      },
+      "texture_size": {
+        "node": "14",
+        "input": "value"
+      },
+      "target_resolution": {
+        "node": "33",
+        "input": "target_resolution"
+      },
+      "seed": {
+        "node": "16",
+        "input": "seed"
+      },
+      "filename_prefix": {
+        "node": "55",
+        "input": "filename_prefix"
+      }
+    },
+    "outputs": {
+      "node": "55"
+    },
+    "limits": {
+      "max_width": 2048,
+      "max_height": 2048,
+      "formats": [
+        "GLB",
+        "GLTF",
+        "FBX",
+        "OBJ"
+      ]
+    },
+    "dependencies": {
+      "models": [
+        "pixal3d_int8_convrot.safetensors",
+        "trellis_2_shape_vae_bf16.safetensors",
+        "trellis_2_texture_vae_bf16.safetensors",
+        "dino_v3_L_naf_fp32.safetensors",
+        "birefnet.safetensors"
+      ],
+      "custom_nodes": [
+        "trellis2_multi_image.py"
+      ]
+    }
+  }
+}

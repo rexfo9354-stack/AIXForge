@@ -1,0 +1,201 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        50
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 1,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1000
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            1001
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "wedding_scene.png"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        170
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 2,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1002
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            1003
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "bride.png"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "KlingOmniProImageToVideoNode",
+      "pos": [
+        450,
+        50
+      ],
+      "size": [
+        400,
+        300
+      ],
+      "flags": 0,
+      "order": 3,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            2000
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "video_id",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "duration",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "kling-v3-omni",
+        "Low angle close-up shot of an empty golden banquet chair with a white rose bouquet draped over the backrest. A smartphone sits in a simple phone stand in front of the chair. The phone vibrates slightly. White rose petals tremble gently from the vibration. At the very edge of the frame, a small portion of the bride's red wedding dress hem is visible. The camera slightly shifts, then settles on the white roses and vibrating phone. Warm soft lighting. Quiet, suspenseful, anticipatory atmosphere. No face visible except edge of red dress. No text on phone screen. Cinematic composition.",
+        "16:9",
+        10,
+        [
+          "wedding_scene.png",
+          "bride.png"
+        ],
+        "1080p",
+        "disabled",
+        false,
+        593495
+      ]
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        900,
+        50
+      ],
+      "size": [
+        315,
+        270
+      ],
+      "flags": 0,
+      "order": 4,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "FILENAME",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "Scene3_Waiting",
+        "video/h264-mp4",
+        "none",
+        1,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "type": "PreviewAny",
+      "pos": [
+        1250,
+        50
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 5,
+      "mode": 0,
+      "outputs": [],
+      "properties": {},
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      2000,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ],
+    [
+      2001,
+      3,
+      0,
+      5,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}

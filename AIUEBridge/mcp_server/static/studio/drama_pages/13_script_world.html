@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>人物场景道具 - AI短剧制作平台</title>
+<link rel="stylesheet" href="/static/studio/drama_pages/drama-shell.css"><link rel="stylesheet" href="/static/studio/drama_pages/script-manage.css?v=20261130w19"><link rel="stylesheet" href="/static/studio/drama_pages/project-ui.css?v=20261130a"></head><body data-drama-page="scriptWorld">
+<template id="drama-page-template">
+<div id="view-world">
+  <div class="page-intro">
+    <div>
+      <div class="eyebrow">系列创作 / 人物场景道具</div>
+      <h1>人物、场景与道具</h1>
+      <p>左侧是人物、场景与道具列表，右侧栏常驻显示选中项设定。默认打开第一项。</p>
+    </div>
+  </div>
+  <div class="world-layout">
+  <div class="world-list">
+  <section class="sheet" id="sec-cast">
+    <h2>人物设定</h2>
+    <p class="note">Subject 编号用来锁全剧的人。点一行，右侧栏显示这个人的设定。</p>
+    <table>
+      <thead><tr><th>ID</th><th>人物</th><th>出镜方式</th><th>主要作用</th></tr></thead>
+      <tbody>
+        <tr class="clickable picked" data-spec="s1"><td class="ep">Subject1</td><td>林栖</td><td>真人出镜</td><td>永栖 AI 治愈师</td></tr>
+        <tr class="clickable" data-spec="s2"><td class="ep">Subject2</td><td>阿念</td><td>画外音为主</td><td>本集情感主角</td></tr>
+        <tr class="clickable" data-spec="s3"><td class="ep">Subject3</td><td>外婆</td><td>历史照片、声音纪念</td><td>阿念思念的对象</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="sheet" id="sec-scenes">
+    <h2>场景设计</h2>
+    <p class="note">工作室是实拍空间。屏幕和照片是画面里的资产。点一行看空间和光线。</p>
+    <table>
+      <thead><tr><th>场景 ID</th><th>场景</th><th>这一集用来做什么</th></tr></thead>
+      <tbody>
+        <tr class="clickable" data-spec="scene-a"><td class="ep">SCENE_A_STUDIO</td><td>永栖 AI 治愈工作室</td><td>深夜主场景。独立、安静、温暖的小型工作室。</td></tr>
+        <tr class="clickable" data-spec="scene-b"><td class="ep">SCENE_B_SCREEN</td><td>电脑屏幕</td><td>展示模糊照片、修复对比、上传状态、修复进度和声音纪念播放界面。</td></tr>
+        <tr class="clickable" data-spec="scene-c"><td class="ep">SCENE_C_PHOTO</td><td>祖孙照片</td><td>第一集最重要的视觉资产。修复必须守住原构图。</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="sheet" id="sec-props">
+    <h2>道具清单</h2>
+    <p class="note">工作室桌面按这个位置摆。点一行看这件道具的用途和文件标签。</p>
+    <table>
+      <thead><tr><th>道具 ID</th><th>名称</th><th>用途</th><th>资产文件</th></tr></thead>
+      <tbody>
+        <tr class="clickable" data-spec="prop01"><td class="ep">PROP01</td><td>笔记本电脑</td><td>展示照片与修复界面</td><td class="file">PROP01_Laptop.png</td></tr>
+        <tr class="clickable" data-spec="prop02"><td class="ep">PROP02</td><td>暖黄色台灯</td><td>工作室主光</td><td class="file">PROP02_DeskLamp.png</td></tr>
+        <tr class="clickable" data-spec="prop03"><td class="ep">PROP03</td><td>透明玻璃水杯</td><td>林栖递水</td><td class="file">PROP03_Glass.png</td></tr>
+        <tr class="clickable" data-spec="prop04"><td class="ep">PROP04</td><td>晒干的满天星</td><td>场景装饰</td><td class="file">PROP04_BabysBreath.png</td></tr>
+        <tr class="clickable" data-spec="prop05"><td class="ep">PROP05</td><td>原始祖孙合照</td><td>照片修复前</td><td class="file">PROP05_OriginalPhoto.png</td></tr>
+        <tr class="clickable" data-spec="prop06"><td class="ep">PROP06</td><td>修复后祖孙合照</td><td>照片修复后</td><td class="file">PROP06_RestoredPhoto.png</td></tr>
+        <tr class="clickable" data-spec="prop07"><td class="ep">PROP07</td><td>无线鼠标</td><td>操作电脑</td><td class="file">PROP07_Mouse.png</td></tr>
+        <tr class="clickable" data-spec="prop08"><td class="ep">PROP08</td><td>便签纸</td><td>桌面装饰</td><td class="file">PROP08_Note.png</td></tr>
+        <tr class="clickable" data-spec="prop09"><td class="ep">PROP09</td><td>阿念旧手机</td><td>第二集剧情伏笔</td><td class="file">PROP09_OldPhone.png</td></tr>
+      </tbody>
+    </table>
+  </section>
+  </div>
+
+<aside class="spec-sidepanel" id="spec-drawer" aria-hidden="false">
+  <header class="drawer-head">
+    <div>
+      <div class="eyebrow" id="spec-kicker">Subject1</div>
+      <h2 id="spec-title">林栖</h2>
+      <p id="spec-sub">Lin Qi · 永栖 AI 治愈师 · 24 岁</p>
+    </div>
+    <div class="drawer-actions">
+      <button type="button" id="spec-copy">一键复制</button>
+    </div>
+  </header>
+  <div class="drawer-body" id="spec-body">
+    <div class="spec-panel" data-spec="s1">
+      <section class="sheet">
+        <h2>1. 人物基础设定</h2>
+        <table class="kv fit"><tbody>
+          <tr><th>年龄</th><td>24 岁</td></tr>
+          <tr><th>性别</th><td>中国女性</td></tr>
+          <tr><th>身形</th><td>清瘦匀称，肩颈线条自然，体态舒展</td></tr>
+          <tr><th>脸型</th><td>偏鹅蛋脸，轮廓柔和，下颌线自然</td></tr>
+          <tr><th>五官</th><td>眉形自然，眼睛清澈，内双或自然窄双眼皮，鼻梁秀气，唇形柔和</td></tr>
+          <tr><th>肤色</th><td>自然白皙，保留真实皮肤纹理，不使用过度磨皮效果</td></tr>
+          <tr><th>发型</th><td>黑色中长发至长发，松松挽起，耳侧和额前保留自然碎发</td></tr>
+          <tr><th>服装</th><td>素色米白针织衫，简约、柔软、自然</td></tr>
+          <tr><th>配饰</th><td>无醒目首饰</td></tr>
+          <tr><th>职业</th><td>永栖 AI 治愈师</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>2. 核心气质</h2>
+        <p class="note">温柔、安静、理性、克制、具有亲和力。</p>
+        <table class="fit"><tbody>
+          <tr><td>不刻意微笑，不表现出过度悲伤，眼神温和而专注，具有自然的倾听感和情绪承接能力。</td></tr>
+          <tr><td>整体给人真实、亲近、可信赖的感觉，而不是传统意义上的精致网红或商业模特形象。</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>3. 视觉风格</h2>
+        <table class="kv fit"><tbody>
+          <tr><th>风格</th><td>真人写实、电影级人物摄影</td></tr>
+          <tr><th>画面</th><td>高真实度，避免动漫、插画及明显 AI 塑料质感</td></tr>
+          <tr><th>光线</th><td>柔和自然光，面部光影过渡细腻</td></tr>
+          <tr><th>肤质</th><td>真实毛孔、自然肤色、轻微皮肤细节</td></tr>
+          <tr><th>色调</th><td>低饱和度、温暖、干净、柔和</td></tr>
+          <tr><th>镜头</th><td>自然人像摄影，面部比例真实</td></tr>
+          <tr><th>景深</th><td>适度浅景深，人物主体清晰</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>4. 人物一致性约束</h2>
+        <p class="note">所有生成画面必须保持林栖的核心身份特征一致。</p>
+        <table class="fit"><thead><tr><th>必须固定</th></tr></thead><tbody>
+          <tr><td>固定脸型、五官比例、眼型和鼻唇特征</td></tr>
+          <tr><td>固定黑色长发及松散挽发造型</td></tr>
+          <tr><td>固定 24 岁年龄感</td></tr>
+          <tr><td>固定清瘦身形</td></tr>
+          <tr><td>默认保持米白色针织衫</td></tr>
+          <tr><td>不随场景、光线、角度改变人物基础外貌</td></tr>
+        </tbody></table>
+        <p class="note">允许变化：表情、视线、头部角度、身体姿态、镜头距离及环境光线。</p>
+      </section>
+      <section class="sheet">
+        <h2>5. 人物表演与声音</h2>
+        <table class="fit"><thead><tr><th>表演与声音要求</th></tr></thead><tbody>
+          <tr><td>说话语速偏慢，音量轻柔</td></tr>
+          <tr><td>普通话自然，不使用播音腔</td></tr>
+          <tr><td>不做夸张面部表情</td></tr>
+          <tr><td>倾听时保持专注眼神，不频繁点头</td></tr>
+          <tr><td>面对用户遗憾时，先倾听，再回应</td></tr>
+          <tr><td>年轻中国女性声音，音色柔和清晰</td></tr>
+          <tr><td>句间保留自然停顿，情绪稳定，不刻意煽情</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>6. 人物参考素材</h2>
+        <p class="note">制作标签，不是素材库资产编号。这份设定没有单独的全身参考文件。</p>
+        <table class="fit"><thead><tr><th>文件</th><th>用途</th></tr></thead><tbody>
+          <tr><td class="file">REF_S1_LinQi_Front.png</td><td>正面标准参考</td></tr>
+          <tr><td class="file">REF_S1_LinQi_45Degree.png</td><td>45 度面部参考</td></tr>
+          <tr><td class="file">REF_S1_LinQi_Profile.png</td><td>侧面轮廓参考</td></tr>
+          <tr><td class="file">REF_S1_LinQi_DeskPose.png</td><td>坐姿及半身参考</td></tr>
+          <tr><td class="file">REF_S1_LinQi_Hands.png</td><td>手部细节参考</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <div class="sheet-head">
+          <h2>7. 综合描述</h2>
+          <button type="button" class="spec-inline-copy" data-copy-target="s1-summary">复制</button>
+        </div>
+        <p class="note">可直接用于生成的人物描述文本。</p>
+        <textarea id="s1-summary" class="spec-prompt" readonly rows="12">24岁中国女性林栖，清瘦匀称，柔和的鹅蛋脸，自然眉形，清澈温和的眼睛，秀气鼻梁，柔和唇形，自然白皙肤色，黑色长发松松挽起，额前和耳侧有自然碎发，身穿简约素色米白针织衫，无醒目首饰。气质温柔、安静、理性、克制，具有自然的亲和力和倾听感。
+
+真人写实摄影，电影级人物质感，自然皮肤纹理，柔和自然光，低饱和度暖色调，真实人像比例，细腻面部细节，适度浅景深，真实摄影镜头效果。
+
+保持人物面部身份、五官比例、发型、年龄感及服装设定稳定。</textarea>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="s2" hidden>
+      <section class="sheet">
+        <h2>人物基础设定</h2>
+        <table class="kv fit"><tbody>
+          <tr><th>年龄</th><td>22 岁</td></tr>
+          <tr><th>性别</th><td>中国女性</td></tr>
+          <tr><th>性格</th><td>敏感、细腻、内心压抑</td></tr>
+          <tr><th>本集</th><td>以语音沟通为主，不强制生成正脸</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>声音设定</h2>
+        <table class="kv fit"><tbody>
+          <tr><th>声音</th><td>年轻女性声音。前期略带鼻音，说话时有迟疑。</td></tr>
+          <tr><th>情绪</th><td>压抑，但不持续哭泣。中后期逐渐平静。</td></tr>
+          <tr><th>语速</th><td>自然，不刻意制造哭腔。</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>参考素材</h2>
+        <p class="note">制作标签，不是素材库资产编号。</p>
+        <table class="fit"><tbody>
+          <tr><td class="file">REF_S2_ANian_Hands.png</td></tr>
+          <tr><td class="file">REF_S2_ANian_PhonePOV.png</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="s3" hidden>
+      <section class="sheet">
+        <h2>人物基础设定</h2>
+        <table class="kv fit"><tbody>
+          <tr><th>年龄</th><td>约 65–75 岁</td></tr>
+          <tr><th>身份</th><td>中国普通家庭长辈</td></tr>
+          <tr><th>面容</th><td>慈祥，有自然皱纹。不做过度美颜。</td></tr>
+          <tr><th>服装</th><td>朴素家常服装</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>声音设定</h2>
+        <table class="kv fit"><tbody>
+          <tr><th>声音</th><td>年长中国女性声音，略带沙哑。温暖、宽厚。</td></tr>
+          <tr><th>语速</th><td>缓慢。可以带轻微乡音，但不能影响理解。</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>重要要求</h2>
+        <table class="fit"><thead><tr><th>必须</th><th>明确不做</th></tr></thead><tbody>
+          <tr><td>声音来自阿念提供并授权的历史录音。</td><td>没有录音时，标明 AI 创作纪念声线，不能说成外婆生前真实说过的话。</td></tr>
+          <tr><td>只出现在历史照片和声音纪念里。</td><td>不生成数字人，不让照片里的外婆说话或走出照片。</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="scene-a" hidden>
+      <section class="sheet">
+        <h2>场景定位</h2>
+        <p class="note">深夜，一间独立、安静、温暖的小型治愈工作室。</p>
+        <table class="fit"><thead><tr><th>整体风格</th><th>不要做成</th></tr></thead><tbody>
+          <tr><td>现代简约、温暖、生活化、低饱和。</td><td>科技展厅、过度未来感、大型商业办公室。</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>空间布局</h2>
+        <table class="fit"><thead><tr><th>位置</th><th>道具</th></tr></thead><tbody>
+          <tr><td>桌面中央偏右</td><td>笔记本电脑</td></tr>
+          <tr><td>电脑左后侧</td><td>暖黄色台灯</td></tr>
+          <tr><td>桌面左前方</td><td>透明玻璃水杯</td></tr>
+          <tr><td>桌面后侧</td><td>晒干的满天星</td></tr>
+          <tr><td>电脑旁边</td><td>便签纸</td></tr>
+          <tr><td>背景</td><td>浅灰墙面、窗户、城市夜色</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>光线设计</h2>
+        <table class="kv fit"><tbody>
+          <tr><th>主光源</th><td>台灯暖光。色温参考 2800K–3200K。</td></tr>
+          <tr><th>辅助光</th><td>电脑屏幕冷白光。</td></tr>
+          <tr><th>人物</th><td>面部保持柔和。背景保持适度暗部。</td></tr>
+          <tr><th>一致性</th><td>不出现强烈戏剧性明暗对比。所有镜头保持主光方向一致。</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>场景参考素材</h2>
+        <table class="fit"><tbody>
+          <tr><td class="file">REF_SC_A_Wide.png</td></tr>
+          <tr><td class="file">REF_SC_A_Desk.png</td></tr>
+          <tr><td class="file">REF_SC_A_LinQiSeated.png</td></tr>
+          <tr><td class="file">REF_SC_A_NightWindow.png</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="scene-b" hidden>
+      <section class="sheet">
+        <h2>用来展示</h2>
+        <table class="fit"><tbody>
+          <tr><td>模糊祖孙照片</td></tr>
+          <tr><td>照片修复前后对比</td></tr>
+          <tr><td>照片上传状态</td></tr>
+          <tr><td>修复进度</td></tr>
+          <tr><td>声音纪念播放界面</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>注意</h2>
+        <p class="note">电脑界面不交给视频模型生成。准确文字、按钮、进度条、Logo、波形都由后期合成。</p>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="scene-c" hidden>
+      <section class="sheet">
+        <h2>原始照片</h2>
+        <table class="fit"><tbody>
+          <tr><td>普通中国家庭祖孙合照。外婆与年幼的阿念自然依偎。</td></tr>
+          <tr><td>轻微泛黄，画面模糊，有少量噪点。</td></tr>
+          <tr><td>保持生活化，不要影楼摆拍感。</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>修复照片</h2>
+        <p class="note">基于原始照片修复，下面每一项都不能改。</p>
+        <table class="fit"><tbody>
+          <tr><td>保持原始构图</td></tr>
+          <tr><td>保持人物数量</td></tr>
+          <tr><td>保持人物位置</td></tr>
+          <tr><td>保持人物服装</td></tr>
+          <tr><td>保持人物姿势</td></tr>
+          <tr><td>不随意增加照片中不存在的细节</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sheet">
+        <h2>重要原则</h2>
+        <p class="note">照片修复不能宣称准确还原所有未知细节。无法确认的细节宁可保留模糊，也不要编造。</p>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="prop01" hidden>
+      <section class="sheet"><h2>笔记本电脑</h2><p class="note">PROP01_Laptop.png 是制作标签，不是素材库资产编号。</p>
+        <table class="kv fit"><tbody>
+          <tr><th>用途</th><td>展示照片与修复界面</td></tr>
+          <tr><th>位置</th><td>桌面中央偏右</td></tr>
+          <tr><th>使用者</th><td>林栖</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="prop02" hidden>
+      <section class="sheet"><h2>暖黄色台灯</h2><p class="note">PROP02_DeskLamp.png 是制作标签。</p>
+        <table class="kv fit"><tbody>
+          <tr><th>用途</th><td>工作室主光</td></tr>
+          <tr><th>位置</th><td>电脑左后侧</td></tr>
+          <tr><th>光线</th><td>暖光，色温参考 2800K–3200K</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="prop03" hidden>
+      <section class="sheet"><h2>透明玻璃水杯</h2><p class="note">PROP03_Glass.png 是制作标签。</p>
+        <table class="kv fit"><tbody>
+          <tr><th>用途</th><td>林栖递水</td></tr>
+          <tr><th>位置</th><td>桌面左前方</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="prop04" hidden>
+      <section class="sheet"><h2>晒干的满天星</h2><p class="note">PROP04_BabysBreath.png 是制作标签。</p>
+        <table class="kv fit"><tbody>
+          <tr><th>用途</th><td>场景装饰</td></tr>
+          <tr><th>位置</th><td>桌面后侧</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="prop05" hidden>
+      <section class="sheet"><h2>原始祖孙合照</h2><p class="note">PROP05_OriginalPhoto.png 是制作标签。</p>
+        <table class="kv fit"><tbody>
+          <tr><th>用途</th><td>照片修复前</td></tr>
+          <tr><th>连续性</th><td>轻微泛黄、模糊、少量噪点，生活化，不要影楼摆拍感。</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="prop06" hidden>
+      <section class="sheet"><h2>修复后祖孙合照</h2><p class="note">PROP06_RestoredPhoto.png 是制作标签。</p>
+        <table class="kv fit"><tbody>
+          <tr><th>用途</th><td>照片修复后</td></tr>
+          <tr><th>连续性</th><td>守住原构图、人数、位置、服装和姿势。无法确认的细节保留模糊。</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="prop07" hidden>
+      <section class="sheet"><h2>无线鼠标</h2><p class="note">PROP07_Mouse.png 是制作标签。</p>
+        <table class="kv fit"><tbody>
+          <tr><th>用途</th><td>操作电脑</td></tr>
+          <tr><th>位置</th><td>电脑旁边</td></tr>
+          <tr><th>使用者</th><td>林栖</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="prop08" hidden>
+      <section class="sheet"><h2>便签纸</h2><p class="note">PROP08_Note.png 是制作标签。</p>
+        <table class="kv fit"><tbody>
+          <tr><th>用途</th><td>桌面装饰</td></tr>
+          <tr><th>位置</th><td>电脑旁边</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <div class="spec-panel" data-spec="prop09" hidden>
+      <section class="sheet"><h2>阿念旧手机</h2><p class="note">PROP09_OldPhone.png 是制作标签。</p>
+        <table class="kv fit"><tbody>
+          <tr><th>用途</th><td>第二集剧情伏笔</td></tr>
+          <tr><th>连续性</th><td>第一集结尾才出现。里面的旧照片和语音文件列表由后期制作。</td></tr>
+        </tbody></table>
+      </section>
+    </div>
+  </div>
+</aside>
+  </div>
+</div>
+</template>
+<script src="/static/studio/drama_pages/drama-components.js"></script>
+<script>DramaApp.mount('scriptWorld');</script>
+<script src="/static/studio/drama_pages/drama-nav.js"></script>
+<script src="/static/studio/drama_pages/script-manage.js?v=20261130w19"></script>
+</body></html>

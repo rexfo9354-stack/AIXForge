@@ -1,0 +1,79 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "bride.png"
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "groom.png"
+      }
+    },
+    "3": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "wedding_scene.png"
+      }
+    },
+    "4": {
+      "class_type": "BatchImagesNode",
+      "inputs": {
+        "image0": [
+          "1",
+          0
+        ],
+        "image1": [
+          "2",
+          0
+        ],
+        "image2": [
+          "3",
+          0
+        ]
+      }
+    },
+    "5": {
+      "class_type": "KlingOmniProImageToVideoNode",
+      "inputs": {
+        "model_name": "kling-v3-omni",
+        "prompt": "A cinematic wedding banquet scene at luxury hotel. The groom in dark navy blue suit with wine red tie and red rose boutonniere sits at the main table in center. The bride in a beautiful red Chinese wedding dress with intricate golden embroidery and golden floral crown stands slightly behind him to the side. Next to them is an empty golden Chiavari banquet chair draped with a white rose bouquet and sheer white ribbon, with a simple phone stand in front. The main table has a rich red tablecloth with place settings. Warm glowing chandelier lighting hangs from high ceiling. Elegant white flower arrangements in background. Blurred guests in formal attire seated at other tables. The camera starts at medium shot showing both bride and groom facing slightly toward the empty chair, then slowly pushes in toward the empty chair, ending tight on the white roses and phone stand. Bride has eyes slightly downcast, subtle redness around eyes. Groom's smile is gentle, lips closed. Elegant, emotional, reverent atmosphere. Cinematic lighting with soft shadows, shallow depth of field. No text, no watermarks.",
+        "aspect_ratio": "16:9",
+        "duration": 10,
+        "reference_images": [
+          "4",
+          0
+        ],
+        "resolution": "1080p",
+        "storyboards": {
+          "key": "disabled",
+          "inputs": {}
+        },
+        "generate_audio": false,
+        "seed": 12345
+      }
+    },
+    "6": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "5",
+          0
+        ],
+        "filename_prefix": "Scene1_EmptySeat",
+        "format": {
+          "key": "mp4",
+          "inputs": {}
+        },
+        "codec": {
+          "key": "h264",
+          "inputs": {
+            "preset": "medium"
+          }
+        }
+      }
+    }
+  }
+}

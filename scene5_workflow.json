@@ -1,0 +1,239 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        50
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 1,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1000
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            1001
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "bride.png"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        170
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 2,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1002
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            1003
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "groom.png"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        290
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 3,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1004
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            1005
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "wedding_scene.png"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "KlingOmniProImageToVideoNode",
+      "pos": [
+        450,
+        50
+      ],
+      "size": [
+        400,
+        300
+      ],
+      "flags": 0,
+      "order": 4,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            2000
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "video_id",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "duration",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "kling-v3-omni",
+        "The bride gently places her smartphone next to the white roses on the empty golden chair. She and the groom raise champagne glasses together. They bow slightly toward the empty chair and the white roses. A warm spotlight falls on the empty chair and bouquet. In the background, blurred guests rise to their feet, glasses raised. The camera slowly pulls back from medium close-up to wider shot. The image gradually fades to pure white at the end. Reverent, gentle, emotional conclusion. No grandmother figure. No text on phone screen. Cinematic wedding banquet atmosphere. Soft warm lighting throughout.",
+        "16:9",
+        10,
+        [
+          "bride.png",
+          "groom.png",
+          "wedding_scene.png"
+        ],
+        "1080p",
+        "disabled",
+        false,
+        157388
+      ]
+    },
+    {
+      "id": 5,
+      "type": "SaveVideo",
+      "pos": [
+        900,
+        50
+      ],
+      "size": [
+        315,
+        270
+      ],
+      "flags": 0,
+      "order": 5,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "FILENAME",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "Scene5_Toast",
+        "video/h264-mp4",
+        "none",
+        1,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "type": "PreviewAny",
+      "pos": [
+        1250,
+        50
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 6,
+      "mode": 0,
+      "outputs": [],
+      "properties": {},
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      2000,
+      4,
+      0,
+      5,
+      0,
+      "VIDEO"
+    ],
+    [
+      2001,
+      4,
+      0,
+      6,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}

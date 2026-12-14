@@ -1,0 +1,176 @@
+/* 《外婆，今天我结婚了》项目接入层 —— 仅补充本项目需要的样式，不覆盖原型原有设计 */
+.pane[hidden]{display:none!important}
+.pane{animation:wjFade .22s ease}
+@keyframes wjFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.character,.scene-tile,.asset-card,.work-card,.history-card,.scene-tile{cursor:pointer}
+.character.selected{outline:2px solid var(--blue);outline-offset:2px}
+.scene-tile.selected{outline:2px solid var(--blue);outline-offset:2px}
+
+.wj-kv{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 12px;font-size:12px;line-height:1.8}
+.wj-kv b{color:var(--muted);font-weight:500}
+.wj-kv span{word-break:break-word}
+.wj-mono{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#94b6ff;word-break:break-all;
+  background:#0a1526;border:1px solid #22365c;border-radius:8px;padding:9px 11px;line-height:1.7}
+.wj-note{font-size:11.5px;color:#f0c987;background:#2a1f10;border:1px solid #57411d;border-radius:8px;padding:8px 10px;line-height:1.75}
+.wj-tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wj-tag{font-size:10.5px;color:#9db8e6;border:1px solid #2b4776;border-radius:999px;padding:2px 8px}
+
+/* 剧本详情弹层 */
+#wj-modal{position:fixed;inset:0;z-index:999;display:none;overflow:auto;padding:34px 18px;
+  background:rgba(3,8,18,.76);backdrop-filter:blur(4px)}
+#wj-modal.open{display:block}
+.wj-sheet{max-width:1020px;margin:0 auto;background:#0d1730;border:1px solid #27406b;border-radius:16px;
+  box-shadow:0 30px 90px rgba(0,0,0,.55);padding:24px 30px 30px}
+.wj-sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:1px solid #22365c;padding-bottom:16px}
+.wj-sheet-head h2{margin:0 0 6px;font-size:21px}
+.wj-sheet-head .sub{color:var(--muted);font-size:12px}
+.wj-sheet .wj-sec{margin-top:22px}
+.wj-sheet .wj-sec>h3{font-size:13px;margin:0 0 10px;color:#d6e4ff;display:flex;align-items:center;gap:8px}
+.wj-sheet .wj-sec>h3:before{content:"";width:3px;height:14px;border-radius:2px;background:var(--blue)}
+.wj-close{border:1px solid #2b4776;background:#16264a;color:#cfe0ff;border-radius:9px;padding:8px 14px;cursor:pointer;font-size:12px}
+.wj-close:hover{border-color:#5288ff}
+.wj-seg{border:1px solid #24365a;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#0f1c36}
+.wj-seg .t{font-weight:600;font-size:12.5px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.wj-seg .m{color:var(--muted);font-size:11.5px;line-height:1.85;margin-top:6px}
+.wj-seg .m b{color:#b9cdf2;font-weight:500}
+table.wj-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.wj-tbl th{color:var(--muted);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid #24365a;white-space:nowrap}
+.wj-tbl td{padding:9px 10px;border-bottom:1px solid #1b2b49;vertical-align:top;line-height:1.7}
+.wj-tbl tr:last-child td{border-bottom:none}
+.wj-ol{margin:0;padding-left:0;list-style:none;counter-reset:wj}
+.wj-ol li{counter-increment:wj;font-size:11.5px;line-height:1.85;color:#c3d4ee;padding:5px 0 5px 30px;position:relative;border-bottom:1px dashed #1e2f50}
+.wj-ol li:last-child{border-bottom:none}
+.wj-ol li:before{content:counter(wj,decimal-leading-zero);position:absolute;left:0;top:5px;color:#4d84e8;font-size:10.5px;font-family:ui-monospace,monospace}
+.wj-row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+.wj-open-detail{color:#7aa7ff;cursor:pointer}
+.wj-open-detail:hover{text-decoration:underline}
+
+/* 详情面板文本域统一（场景/道具详情） */
+.panel label{display:block;color:#aebddd;font-size:11px;margin:12px 0 6px}
+.panel textarea{width:100%;background:#0b162b;border:1px solid #2b4167;border-radius:8px;color:#e6edff;padding:9px 10px;font:inherit;font-size:11.5px;line-height:1.7;resize:vertical}
+
+/* ── ComfyUI 生成面板（剧本页） ── */
+.cg-kinds{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}
+.cg-thumb{width:100%;height:150px;object-fit:cover;border-radius:8px;background:#0b162b;display:block}
+#cg-results .history-card{margin:0}
+#cg-results .history-card video.cg-thumb{object-fit:contain}
+#cg-tasks .progress{margin:4px 0 12px;width:100%}
+.cg-gen-btn{font-size:10px;padding:4px 9px;border-radius:7px;white-space:nowrap}
+
+/* ── 角色服饰风格图预览 ── */
+.character .portrait.char-portrait{height:150px;border-radius:0;overflow:hidden}
+.char-main-img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in;transition:filter .15s}
+.char-main-img[data-zoom]:hover{filter:brightness(1.12)}
+.style-strip{display:flex;gap:6px;align-items:center;padding:8px 10px 10px;background:#0b162b;border-top:1px solid #1e3151}
+.style-thumb,.style-add{width:46px;height:46px;flex:0 0 46px;padding:0;border-radius:7px;overflow:hidden;border:1px solid #2b4167;background:#101d36;color:#8fa8d1;transition:.15s}
+.style-thumb{position:relative;cursor:pointer}
+.style-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.style-thumb:hover{border-color:#5288ff}
+.style-thumb.active{border-color:#4e8cff;box-shadow:0 0 0 1px #4e8cff88}
+.style-thumb.active:after{content:"";position:absolute;left:3px;right:3px;bottom:3px;height:2px;background:#4e8cff;border-radius:2px}
+.style-add{font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;border-style:dashed}
+.style-add:hover{border-color:#5288ff;color:#cfe0ff}
+.wj-style-note{font-size:10.5px;color:#7f95bd;margin:0 0 12px}
+.wj-style-note b{color:#a9c7ff;font-weight:600}
+
+/* ── 场景 / 道具 图像卡片（同角色卡片呈现方式） ── */
+.asset-style-card{overflow:hidden;position:relative}
+.asset-style-card.selected{outline:2px solid var(--blue);outline-offset:2px}
+.asset-style-card .portrait.char-portrait{height:150px;border-radius:0;overflow:hidden}
+.asset-style-card .style-strip{padding:8px 10px 10px}
+.style-thumb-label{position:absolute;left:0;right:0;bottom:0;font-size:8.5px;line-height:1.25;color:#dbe8ff;background:rgba(8,16,34,.82);text-align:center;padding:2px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+
+/* 人物编辑抽屉 · ComfyUI 文生图 / 图生图 */
+.wj-char-editor{position:fixed;inset:0;z-index:1000;visibility:hidden;pointer-events:none;transition:visibility 0s linear .28s}
+.wj-char-editor.open{visibility:visible;pointer-events:auto;transition-delay:0s}
+.wj-ce-backdrop{position:absolute;inset:0;background:rgba(3,8,18,.56);backdrop-filter:blur(2px);
+  opacity:0;transition:opacity .24s ease}
+.wj-char-editor.open .wj-ce-backdrop{opacity:1}
+.wj-ce-drawer{position:absolute;right:0;top:0;bottom:0;width:min(760px,94vw);display:flex;flex-direction:column;
+  background:#0d1730;border-left:1px solid #27406b;box-shadow:-20px 0 70px rgba(0,0,0,.58);
+  transform:translateX(102%);transition:transform .28s cubic-bezier(.22,.61,.36,1);overflow:hidden}
+.wj-char-editor.open .wj-ce-drawer{transform:translateX(0)}
+.wj-ce-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;
+  padding:20px 24px 16px;border-bottom:1px solid #22365c;background:#0d1730}
+.wj-ce-head h2{margin:4px 0 5px;font-size:20px}
+.wj-ce-head .eyebrow{font-size:10px;letter-spacing:2px;color:#6f92cf;text-transform:uppercase}
+.wj-ce-head .muted{font-size:12px;margin:0}
+.wj-ce-body{flex:1;overflow-y:auto;padding:20px 24px 28px;display:flex;flex-direction:column;gap:20px}
+.wj-ce-col{min-width:0}
+.wj-ce-info{border-bottom:1px solid #1e3155;padding-bottom:18px}
+.wj-ce-section{margin-bottom:18px}
+.wj-ce-section:last-child{margin-bottom:0}
+.wj-ce-section h3{font-size:14px;margin:0 0 12px}
+.wj-ce-section h3 small{font-size:11px;color:#7d92b8;font-weight:400}
+.wj-ce-kv{display:grid;grid-template-columns:76px 1fr;gap:6px 10px;font-size:11.5px;margin-bottom:14px}
+.wj-ce-kv b{color:#7f95bd;font-weight:500}
+.wj-ce-kv span{color:#c6d6f0}
+.wj-ce-col label,.wj-ce-grid label{display:block;font-size:11px;color:#8fa6cd;margin:10px 0 5px}
+.wj-ce-col textarea,.wj-ce-col select,.wj-ce-grid input{width:100%;background:#0a1429;border:1px solid #263c63;color:#dbe7fa;
+  border-radius:8px;padding:9px 10px;font-size:12px;font-family:inherit;box-sizing:border-box;resize:vertical}
+.wj-ce-col textarea:focus,.wj-ce-col select:focus,.wj-ce-grid input:focus{outline:none;border-color:#4e8cff}
+.wj-ce-tabs{display:flex;gap:8px;margin-bottom:14px}
+.wj-ce-tabs button{background:#13213d;border:1px solid #263c63;color:#9fb5da;border-radius:8px;padding:7px 14px;font-size:12px;cursor:pointer}
+.wj-ce-tabs button.active{background:#1c3c72;border-color:#4e8cff;color:#dceaff}
+.wj-ce-note{font-size:11px;line-height:1.7;margin:0 0 12px}
+.wj-ce-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wj-ce-grid label{margin-top:8px}
+.wj-ce-upload{border:1px dashed #37517e;background:#0a1429;border-radius:10px;padding:18px;text-align:center;
+  color:#8fa6cd;font-size:12px;cursor:pointer;transition:.15s}
+.wj-ce-upload:hover{border-color:#4e8cff;color:#cfe0ff}
+.wj-ce-quick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.wj-ce-quick button{display:flex;align-items:center;gap:5px;background:#13213d;border:1px solid #263c63;color:#a9c1e6;
+  border-radius:7px;padding:3px 7px 3px 3px;font-size:10px;cursor:pointer}
+.wj-ce-quick button img{width:26px;height:26px;object-fit:cover;border-radius:4px}
+.wj-ce-status{font-size:11px;color:#8fa6cd;margin:14px 0 8px;min-height:16px}
+.wj-ce-progress small{display:block;font-size:10px;color:#7f95bd;margin-top:5px}
+.wj-ce-stylelist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wj-ce-style{position:relative}
+.wj-ce-style img{width:100%;height:72px;object-fit:cover;border-radius:7px;display:block}
+.wj-ce-style span{font-size:10px;color:#8fa6cd;display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wj-ce-del{border:1px solid rgba(255,255,255,.28);border-radius:6px;
+  background:rgba(4,10,22,.72);color:#dbe7fa;font-size:11px;line-height:1;padding:4px 7px;cursor:pointer;
+  backdrop-filter:blur(2px);transition:.15s}
+.wj-ce-style .wj-ce-del{position:absolute;top:4px;right:4px}
+.wj-ce-del:hover{background:#7a2233;border-color:#ff8fa3;color:#fff}
+.wj-ce-del:disabled{opacity:.45;cursor:default}
+.wj-ce-results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wj-ce-result img{width:100%;height:110px;object-fit:cover;border-radius:8px;display:block}
+.wj-ce-result-actions{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px}
+.wj-ce-result-actions a,.wj-ce-result-actions button{font-size:10px;padding:4px 8px;border-radius:6px;text-decoration:none;cursor:pointer;
+  background:#13213d;border:1px solid #263c63;color:#a9c1e6}
+.wj-ce-result-actions button:hover{border-color:#4e8cff;color:#dceaff}
+/* 可点击放大的缩略图 */
+.wj-ce-style img[data-zoom],.wj-ce-result img[data-zoom]{cursor:zoom-in;transition:filter .15s}
+.wj-ce-style img[data-zoom]:hover,.wj-ce-result img[data-zoom]:hover{filter:brightness(1.12)}
+/* 大图预览灯箱（层级高于抽屉） */
+.wj-ce-lightbox{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:40px}
+.wj-ce-lightbox.open{display:flex}
+.wj-lb-backdrop{position:absolute;inset:0;background:rgba(2,6,14,.86);backdrop-filter:blur(4px)}
+.wj-lb-content{position:relative;z-index:1;max-width:92vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:12px}
+.wj-lb-img{max-width:92vw;max-height:82vh;object-fit:contain;border-radius:10px;border:1px solid #27406b;
+  box-shadow:0 24px 80px rgba(0,0,0,.7);background:#0a1429}
+.wj-lb-caption{font-size:12px;color:#b9cbe8;text-align:center;line-height:1.5}
+.wj-lb-close{position:absolute;top:20px;right:24px;z-index:2;width:38px;height:38px;border-radius:50%;
+  border:1px solid #3a547f;background:rgba(13,23,48,.9);color:#dbe7fa;font-size:16px;line-height:1;cursor:pointer;transition:.15s}
+.wj-lb-close:hover{background:#7a2233;border-color:#ff8fa3;color:#fff}
+/* 大图左右切换键 */
+.wj-lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:46px;border-radius:50%;
+  border:1px solid #3a547f;background:rgba(13,23,48,.9);color:#dbe7fa;font-size:28px;line-height:1;cursor:pointer;
+  display:grid;place-items:center;padding:0 0 3px;backdrop-filter:blur(2px);transition:.15s}
+.wj-lb-prev{left:24px}
+.wj-lb-next{right:24px}
+.wj-lb-nav:hover{background:#1c3c72;border-color:#4e8cff;color:#fff}
+.wj-lb-nav[hidden]{display:none}
+.wj-lb-counter{font-size:11px;color:#7f95bd;letter-spacing:1px;min-height:14px;text-align:center}
+@media(max-width:760px){.wj-ce-drawer{width:100vw}.wj-ce-head{padding:18px 16px 14px}.wj-ce-body{padding:18px 16px 24px}.wj-ce-grid{grid-template-columns:1fr 1fr}.wj-lb-prev{left:10px}.wj-lb-next{right:10px}.wj-lb-nav{width:40px;height:40px;font-size:24px}}
+/* 新建角色空模板 · 可编辑档案表单 */
+.wj-nc-form label{display:block;color:#aebddd;font-size:11px;margin:10px 0 5px}
+.wj-nc-form input,.wj-nc-form textarea{width:100%;box-sizing:border-box;background:#0b162b;border:1px solid #2b4167;border-radius:8px;color:#e6edff;padding:8px 10px;font:inherit;font-size:11.5px;line-height:1.6;resize:vertical}
+.wj-nc-form input:focus,.wj-nc-form textarea:focus{outline:none;border-color:#4e8cff}
+.wj-nc-form .wj-nc-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.wj-nc-form .wj-nc-actions{display:flex;gap:8px;margin-top:16px}
+.wj-nc-form .wj-nc-actions button{flex:1}
+.wj-nc-form .wj-note{font-size:11px;line-height:1.7}

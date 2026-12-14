@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "D:\软件\AIUEBridge_SingleWorkstation\AIUEBridge\AIUEBridge\mcp_server\web_app.py", line 27, in <module>
+    import uvicorn
+ModuleNotFoundError: No module named 'uvicorn'

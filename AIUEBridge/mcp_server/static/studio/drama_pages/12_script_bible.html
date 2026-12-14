@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>剧本管理 - AI短剧制作平台</title>
+<link rel="stylesheet" href="/static/studio/drama_pages/drama-shell.css"><link rel="stylesheet" href="/static/studio/drama_pages/script-manage.css?v=20261130w9"></head><body data-drama-page="scriptBible">
+<template id="drama-page-template">
+<div id="view-bible">
+<div class="page-intro">
+        <div>
+          <div class="eyebrow">系列创作 / 剧本管理</div>
+          <h1>永栖 · 剧集关系</h1>
+          <p>系列总纲、三集承接、主题和故事圣经都放在表里。核心表达：照片可以模糊，但爱，永远清晰。</p>
+        </div>
+      </div>
+
+      <section class="sheet">
+        <h2>系列总纲</h2>
+        <p class="note">一部剧的关键事实。三集怎么接上，看下面那张主线表。</p>
+        <table class="kv">
+          <tbody>
+            <tr><th>系列</th><td>永栖</td><th>类型</th><td>中国本土情感治愈短剧</td></tr>
+            <tr><th>画面</th><td>9:16 竖屏</td><th>规划</th><td>3 集。120 秒是第一集剪辑时长，按镜头生成后再剪。</td></tr>
+            <tr><th>主场景</th><td>永栖 AI 治愈工作室</td><th>核心人物</th><td>林栖、阿念、外婆（照片与声音纪念）</td></tr>
+            <tr><th>核心表达</th><td colspan="3">照片可以模糊，但爱，永远清晰。</td></tr>
+            <tr><th>系列定位</th><td colspan="3">以家庭记忆、遗憾和亲情为主。AI 只是帮助人物重新面对记忆的工具，不是产品展示。</td></tr>
+            <tr><th>情感递进</th><td colspan="3">看见外婆 → 听见自己的心声 → 回到有外婆记忆的地方</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sheet">
+        <h2>三集主线</h2>
+        <p class="note">每一行是一集。点「第一集」这一行，右侧抽屉打开本集收束和时间轴。</p>
+        <table>
+          <thead>
+            <tr>
+              <th>集</th>
+              <th>标题</th>
+              <th>承接</th>
+              <th>本集发生</th>
+              <th>情绪主题</th>
+              <th>交给下集</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="now clickable" id="spine-ep1">
+              <td class="ep">第一集</td>
+              <td>照片里的回信</td>
+              <td>系列开场。阿念带着唯一一张模糊祖孙合照，深夜联系林栖。</td>
+              <td>林栖先听她讲两年的自责，征得同意后修复照片，再播放已授权的外婆声音纪念。约 120 秒，15 个段落。</td>
+              <td><span class="tag blue">看见外婆</span></td>
+              <td class="link">旧手机里还有没敢看的资料。</td>
+              <td><span class="tag yellow">当前集</span></td>
+            </tr>
+            <tr>
+              <td class="ep">第二集</td>
+              <td>那条没发出去的语音</td>
+              <td class="link">接第一集结尾：阿念重新打开旧手机。</td>
+              <td>她发现一条当年录下、从未发送的语音草稿。那是她自己的声音，不是外婆遗言。</td>
+              <td><span class="tag purple">听见自己的心声</span></td>
+              <td class="link">理解当年既想回家、又被生活牵住。</td>
+              <td><span class="tag gray">待写</span></td>
+            </tr>
+            <tr>
+              <td class="ep">第三集</td>
+              <td>回家吃饭</td>
+              <td class="link">接第二集：她不再只是对着手机里的记忆。</td>
+              <td>阿念回到老家，整理外婆旧物，与母亲一起做饭。</td>
+              <td><span class="tag green">回到有记忆的地方</span></td>
+              <td>系列这一段收在有外婆记忆的家里。</td>
+              <td><span class="tag gray">待写</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sheet">
+        <h2>人物在三集里的位置</h2>
+        <p class="note">同一人横着看，就知道哪一集出镜、哪一集只被提起。</p>
+        <table>
+          <thead>
+            <tr><th>人物</th><th>系列身份</th><th>第一集</th><th>第二集</th><th>第三集</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="ep">林栖</td>
+              <td>永栖 AI 治愈师，24 岁。先倾听，再回应。</td>
+              <td>真人出镜。陪伴阿念看照片、听声音。</td>
+              <td>延续「我们可以慢慢来」，不追问。</td>
+              <td>系列关系保留，本页不写第三集对白。</td>
+            </tr>
+            <tr>
+              <td class="ep">阿念</td>
+              <td>22 岁，情感主角。敏感、压抑，逐渐平静。</td>
+              <td>画外音为主，不强制正脸。</td>
+              <td>听见自己当年没发出去的语音。</td>
+              <td>回老家，和母亲一起做饭。</td>
+            </tr>
+            <tr>
+              <td class="ep">外婆</td>
+              <td>约 65–75 岁。只存在于照片和声音纪念。</td>
+              <td>模糊旧照被修复。声音来自授权录音，或明确标注的纪念声线。</td>
+              <td>不把那条语音说成外婆遗言。</td>
+              <td>通过旧物和老家被记得。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sheet">
+        <h2>主题</h2>
+        <p class="note">点「第一集」这一行，同样从右侧抽屉打开。点抽屉里的段落，只看这一段的镜头剧本。</p>
+        <table>
+          <thead>
+            <tr><th>范围</th><th>主题</th><th>观众应该感到</th><th>不能做成</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>全系列</td><td>看见外婆 → 听见自己 → 回到有记忆的地方</td><td>爱还在，只是需要被重新面对。</td><td>技术功能展示片。</td></tr>
+            <tr class="now clickable" id="theme-ep1"><td>第一集</td><td>遗憾 → 自责 → 被倾听 → 重见旧照 → 听见声音 → 初步释怀</td><td>林栖愿意认真听阿念说话。</td><td>瞬间痊愈，或把 AI 声线说成逝者复活。</td></tr>
+            <tr><td>第二集方向</td><td>那时候的我，也不是不想回去。我只是以为，还有很多时间。</td><td>听见年轻时那个被生活牵住的自己。</td><td>把未发送语音改成外婆的遗言。</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sheet">
+        <h2>故事圣经</h2>
+        <p class="note">这些规则管整部剧。违反任何一行，后面的镜头和声音都不能往下做。</p>
+        <table>
+          <thead>
+            <tr><th>条目</th><th>必须遵守</th><th>明确不做</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>林栖</td><td>治愈师。语速偏慢，先听完再回应。</td><td>产品推销、播音腔、夸张悲伤。</td></tr>
+            <tr><td>阿念</td><td>本集以语音为主。释怀是开始接纳。</td><td>不必要的正脸，持续哭泣。</td></tr>
+            <tr><td>外婆出场</td><td>只在历史照片和声音纪念中出现。</td><td>数字人，照片里的人说话或走出照片。</td></tr>
+            <tr><td>声音来源</td><td>使用阿念提供并授权的历史录音。没有录音时标明 AI 纪念声线。</td><td>声称是外婆生前真实说过的话。</td></tr>
+            <tr><td>照片修复</td><td>保持原构图、人数、位置、服装和姿势。不确定的细节保留模糊。</td><td>宣称准确还原所有未知细节。</td></tr>
+            <tr><td>工作室</td><td>深夜、安静、温暖、生活化。台灯暖光为主，屏幕冷光为辅。</td><td>科技展厅、未来办公室、强烈戏剧光。</td></tr>
+            <tr><td>界面文字</td><td>按钮、进度、Logo、字幕和品牌片尾后期合成。</td><td>让视频模型生成可读中文界面。</td></tr>
+            <tr><td>播放同意</td><td>第一集播放声音纪念前，林栖先问，阿念说想听。</td><td>未征得同意就播放。</td></tr>
+          </tbody>
+        </table>
+      </section>
+</div>
+<div class="drawer-mask" id="drawer-mask"></div>
+<aside class="drawer" id="ep-drawer" aria-hidden="true">
+  <header class="drawer-head">
+    <div>
+      <div class="eyebrow">第一集 · 当前集</div>
+      <h2>照片里的回信</h2>
+      <p>下面是时间轴。点某一段，只看这一段的对白和镜头。</p>
+    </div>
+    <button type="button" id="drawer-close">关闭</button>
+  </header>
+  <div class="drawer-body" id="drawer-body">
+      <section class="sheet">
+        <h2>第一集收束</h2>
+        <p class="note">和下一集衔接的两句。时间轴在左侧，点某一段后看右侧剧本。</p>
+        <table>
+          <thead>
+            <tr><th>谁</th><th>原句</th><th>作用</th></tr>
+          </thead>
+          <tbody>
+            <tr class="now"><td>阿念</td><td>林老师……我旧手机里，好像还有一些东西。我以前一直不敢看。</td><td>把第一集交给第二集。</td></tr>
+            <tr><td>林栖</td><td>没关系。我们可以慢慢来。</td><td>不追问，让第二集从阿念自己打开旧手机开始。</td></tr>
+            <tr><td>观众问题</td><td colspan="2">旧手机里，究竟还藏着什么没有说出口的话？</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="drawer-split">
+        <div class="drawer-col side">
+      <section class="sheet" id="timeline">
+        <h2>第一集完整分镜与时间轴</h2>
+        <p class="note">15 个段落，成片约 120 秒。点某一段，右侧只显示这一段。</p>
+        <table class="fit">
+          <thead>
+            <tr><th>段落</th><th>时间</th><th>内容</th><th>景别</th><th>主要情绪</th></tr>
+          </thead>
+          <tbody>
+            <tr class="clickable" data-shot="01"><td>01</td><td>0–7s</td><td>阿念提出想再看清外婆</td><td>工作室中景</td><td>悬念</td></tr>
+            <tr class="clickable" data-shot="02"><td>02</td><td>7–14s</td><td>展示唯一模糊合照</td><td>照片特写</td><td>遗憾</td></tr>
+            <tr class="clickable" data-shot="03"><td>03</td><td>14–21s</td><td>林栖认真倾听</td><td>人物中近景</td><td>安静</td></tr>
+            <tr class="clickable" data-shot="04"><td>04</td><td>21–30s</td><td>阿念讲述两年的自责</td><td>侧脸与照片</td><td>压抑</td></tr>
+            <tr class="clickable" data-shot="05"><td>05</td><td>30–38s</td><td>林栖递水并回应</td><td>手部特写</td><td>被理解</td></tr>
+            <tr class="clickable" data-shot="06"><td>06</td><td>38–45s</td><td>林栖询问是否修复</td><td>人物中景</td><td>希望</td></tr>
+            <tr class="clickable" data-shot="07"><td>07</td><td>45–53s</td><td>阿念担心忘记外婆</td><td>照片特写</td><td>脆弱</td></tr>
+            <tr class="clickable" data-shot="08"><td>08</td><td>53–61s</td><td>照片修复</td><td>屏幕特写</td><td>期待</td></tr>
+            <tr class="clickable" data-shot="09"><td>09</td><td>61–69s</td><td>重新看见外婆笑容</td><td>照片大特写</td><td>触动</td></tr>
+            <tr class="clickable" data-shot="10"><td>10</td><td>69–77s</td><td>征求声音纪念播放同意</td><td>人物中近景</td><td>尊重</td></tr>
+            <tr class="clickable" data-shot="11"><td>11</td><td>77–87s</td><td>外婆声音纪念</td><td>照片特写</td><td>情绪触发</td></tr>
+            <tr class="clickable" data-shot="12"><td>12</td><td>87–99s</td><td>阿念说出愧疚</td><td>林栖反应镜头</td><td>释放</td></tr>
+            <tr class="clickable" data-shot="13"><td>13</td><td>99–108s</td><td>林栖回应并保存照片</td><td>人物与手部</td><td>平静</td></tr>
+            <tr class="clickable" data-shot="14"><td>14</td><td>108–115s</td><td>本集主题金句</td><td>工作室空镜</td><td>回味</td></tr>
+            <tr class="clickable" data-shot="15"><td>15</td><td>115–120s</td><td>下一集悬念与品牌收束</td><td>手机特写</td><td>延续</td></tr>
+          </tbody>
+        </table>
+      </section>
+        </div>
+        <div class="drawer-col detail" id="detail-col">
+          <p class="drawer-empty" id="shot-empty">点左侧某一段，这里显示这一段的对白和镜头剧本。</p>
+      <section class="sheet" id="dialogue">
+        <h2>第一集完整对白</h2>
+        <p class="note">当前选中段落的对白。</p>
+        <table class="fit">
+          <thead>
+            <tr><th>段落</th><th>说话人</th><th>对白</th></tr>
+          </thead>
+          <tbody>
+            <tr data-shot="01"><td>01</td><td>阿念（画外音）</td><td>林老师……有没有什么办法，能让我再看清外婆一次？</td></tr>
+            <tr data-shot="02"><td>02</td><td>阿念（画外音）</td><td>这是我和外婆唯一一张合照。那时候手机不好，拍出来就一直是这样。</td></tr>
+            <tr data-shot="03"><td>03</td><td>无对白</td><td>林栖停下鼠标，认真看着屏幕。</td></tr>
+            <tr data-shot="04"><td>04</td><td>阿念（画外音）</td><td>外婆走了两年了。这两年，我一直不太敢点开这张照片。<br>我总觉得，是我没有好好留下她……</td></tr>
+            <tr data-shot="05"><td>05</td><td>林栖</td><td>你已经很努力地记住她了。<br>只是有些时候，越是在意，越不敢看。</td></tr>
+            <tr data-shot="06"><td>06</td><td>林栖</td><td>如果你愿意，我们可以先试着把照片修复一下。<br>不会改变照片里发生过的事，只是尽量让原来的画面清楚一点。</td></tr>
+            <tr data-shot="07"><td>07</td><td>阿念</td><td>我有时候会想……<br>如果有一天，我连外婆长什么样子，都记不清了怎么办？</td></tr>
+            <tr data-shot="08"><td>08</td><td>无对白</td><td>林栖操作电脑，照片开始修复。</td></tr>
+            <tr data-shot="09"><td>09</td><td>林栖</td><td>你看。<br>她的笑容还在这里。</td></tr>
+            <tr data-shot="10"><td>10</td><td>林栖 / 阿念</td><td>林栖：你之前提供的外婆录音，我们整理了一段声音纪念留言。你想听听吗？<br>阿念：嗯……我想听。</td></tr>
+            <tr data-shot="11"><td>11</td><td>外婆声音</td><td>丫头……<br>别总责怪自己。<br>好好吃饭，好好过日子。<br>外婆希望你每天都开开心心的。</td></tr>
+            <tr data-shot="12"><td>12</td><td>阿念</td><td>我以前总觉得，最后那段时间没能多陪陪她，是我做得不够好。<br>原来……我一直都在怪自己。</td></tr>
+            <tr data-shot="13"><td>13</td><td>林栖</td><td>那时候的你，也只是一个想把生活过好的孩子。<br>你没有办法预知以后会发生什么。<br>现在能好好记得她，也是在继续爱她。</td></tr>
+            <tr data-shot="14"><td>14</td><td>林栖旁白</td><td>有些思念，不需要被修复成完美。<br>只要我们还愿意记得，爱就没有消失。</td></tr>
+            <tr data-shot="15"><td>15</td><td>阿念 / 林栖</td><td>阿念：林老师……我旧手机里，好像还有一些东西。我以前一直不敢看。<br>林栖：没关系。我们可以慢慢来。</td></tr>
+            <tr data-shot="15"><td>15 片尾</td><td>字幕</td><td>永栖 AI<br>打捞所有被时光模糊的温柔<br>照片修复 · 声音纪念 · 家庭记忆整理</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sheet" id="shots">
+        <h2>15 段镜头剧本详情</h2>
+        <p class="note">当前选中段落的镜头设计、画面、环境声和配乐。</p>
+        <table>
+          <thead>
+            <tr>
+              <th>段落</th>
+              <th>镜头设计</th>
+              <th>画面</th>
+              <th>环境声</th>
+              <th>配乐</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-shot="01">
+              <td class="ep">01<br>0–7s<br>开场钩子</td>
+              <td class="pre">景别：工作室中景
+机位：平视
+焦段参考：35mm
+运镜：缓慢推进
+首帧：深夜工作室全景
+尾帧：电脑屏幕上的模糊祖孙照片成为视觉中心</td>
+              <td class="pre">深夜，中国城市中一间安静的小型治愈工作室。
+参考 REF_SC_A_Wide，保持工作室固定布局。
+浅灰色墙面，浅木色桌面，桌面摆放一台轻薄笔记本电脑、一盏暖黄色台灯、一只透明玻璃水杯和一小束晒干的满天星。
+电脑屏幕显示 PROP05 原始模糊祖孙合照，屏幕内容后期合成。
+镜头从工作室中景缓慢向桌面推进，画面稳定、克制。
+不出现人物正脸。
+阿念以年轻中国女性普通话画外音说：“林老师……有没有什么办法，能让我再看清外婆一次？”
+语气迟疑、压低音量，句中有自然停顿。
+台灯暖光为主，电脑屏幕冷白光轻微补光。</td>
+              <td class="pre">安静室内底噪，轻微电脑风扇声。</td>
+              <td class="pre">极轻的单音钢琴进入，留出对白空间。</td>
+            </tr>
+            <tr data-shot="02">
+              <td class="ep">02<br>7–14s<br>唯一的合照</td>
+              <td class="pre">景别：照片大特写
+机位：正对屏幕
+焦段参考：85mm
+运镜：缓慢推近
+首帧：电脑屏幕中的模糊照片完整可见
+尾帧：外婆和小女孩的轮廓占据画面中心</td>
+              <td class="pre">参考 PROP05 原始祖孙合照，照片内容和人物位置必须完全一致。
+镜头为电脑屏幕照片的大特写，缓慢向前推进。
+画面表现一张普通中国家庭祖孙合照，照片略微泛黄、清晰度不足，有轻微噪点。
+外婆与年幼女孩自然靠在一起。
+不改变照片构图，不让照片人物动起来。
+阿念画外音轻声说：“这是我和外婆唯一一张合照。那时候手机不好，拍出来就一直是这样。”</td>
+              <td class="pre">微弱电脑风扇声，安静室内底噪。</td>
+              <td class="pre">稀疏、低音量钢琴延续，不煽情。</td>
+            </tr>
+            <tr data-shot="03">
+              <td class="ep">03<br>14–21s<br>林栖倾听</td>
+              <td class="pre">景别：中近景
+机位：平视
+焦段参考：50mm
+运镜：固定机位
+首帧：林栖坐在电脑前
+尾帧：林栖轻轻停下鼠标，抬眼倾听</td>
+              <td class="pre">参考 REF_S1_LinQi_DeskPose 和 REF_SC_A_LinQiSeated。
+Subject1 林栖，24 岁中国女性，黑色长发松松挽起，米白色针织衫，面容柔和，保持人物参考图一致。
+她坐在电脑前，原本轻握鼠标。
+听到对方说话后慢慢停下动作，目光从屏幕移向前方，神情专注、安静。
+中近景，平视固定机位，不切镜，不做明显推拉。
+台灯暖光照亮面部一侧，电脑屏幕提供柔和补光。
+本镜头不安排林栖对白。</td>
+              <td class="pre">轻微鼠标移动声，室内安静底噪。</td>
+              <td class="pre">钢琴持续极弱，留白。</td>
+            </tr>
+            <tr data-shot="04">
+              <td class="ep">04<br>21–30s<br>两年的自责</td>
+              <td class="pre">景别：照片特写与人物侧脸
+机位：侧面
+焦段参考：50mm
+运镜：焦点缓慢转移
+首帧：照片清晰可见
+尾帧：林栖侧脸成为焦点</td>
+              <td class="pre">参考 PROP05 和 REF_S1_LinQi_Profile。
+镜头先以照片作为前景，林栖侧脸在背景虚化。
+焦点缓慢从照片转移到林栖的侧脸。
+林栖没有打断对方，只安静听着，眼神温和。
+阿念画外音带轻微鼻音、克制地说：“外婆走了两年了。这两年，我一直不太敢点开这张照片。”“我总觉得，是我没有好好留下她……”
+画面动作轻微，人物不夸张皱眉或流泪。</td>
+              <td class="pre">电脑风扇声轻微持续，室内底噪。</td>
+              <td class="pre">钢琴低音区加入一两个稀疏音符，避免悲情煽动。</td>
+            </tr>
+            <tr data-shot="05">
+              <td class="ep">05<br>30–38s<br>林栖递水</td>
+              <td class="pre">景别：手部特写
+机位：桌面侧面
+焦段参考：85mm
+运镜：固定机位
+首帧：林栖手轻轻离开鼠标
+尾帧：水杯被轻轻推向桌面中央</td>
+              <td class="pre">参考 REF_S1_LinQi_Hands 和 REF_SC_A_Desk。
+林栖轻轻松开鼠标，伸手拿起桌面左前方的透明玻璃水杯。
+将水杯向桌面中央轻推一小段距离，然后收回手。
+手指结构自然，动作连续，不改变杯子形状和水量。
+镜头为手部近景，平稳固定机位。
+随后剪接林栖中近景，她轻声说：“你已经很努力地记住她了。只是有些时候，越是在意，越不敢看。”
+语气温和，语速偏慢。</td>
+              <td class="pre">玻璃杯底与桌面轻微接触声，衣袖摩擦声，室内底噪。</td>
+              <td class="pre">温暖但克制的钢琴和弦轻轻铺开。</td>
+            </tr>
+            <tr data-shot="06">
+              <td class="ep">06<br>38–45s<br>询问是否修复</td>
+              <td class="pre">景别：人物中景
+机位：平视
+焦段参考：50mm
+运镜：轻微推进
+首帧：林栖看向屏幕
+尾帧：手停在鼠标上，等待阿念回应</td>
+              <td class="pre">参考 REF_S1_LinQi_DeskPose 和 REF_SC_A_Wide。
+林栖坐在电脑前，身体略微朝屏幕方向。
+她先看一眼照片，再自然转向屏幕前方，语气温和地询问：“如果你愿意，我们可以先试着把照片修复一下。”“不会改变照片里发生过的事，只是尽量让原来的画面清楚一点。”
+中景，平视，缓慢轻微推进。
+动作只包含自然说话和轻微眼神变化。
+台灯暖光与屏幕冷光保持一致。</td>
+              <td class="pre">轻微电脑风扇声，室内安静底噪。</td>
+              <td class="pre">钢琴旋律稍微向明亮方向发展，但保持低音量。</td>
+            </tr>
+            <tr data-shot="07">
+              <td class="ep">07<br>45–53s<br>害怕忘记</td>
+              <td class="pre">景别：照片特写
+机位：正面
+焦段参考：85mm
+运镜：缓慢推近
+首帧：原始照片停留在屏幕上
+尾帧：照片人物轮廓占据画面中心</td>
+              <td class="pre">参考 PROP05 和 REF_S1_LinQi_Profile。
+电脑屏幕中的模糊祖孙照片保持静止。
+镜头从照片边缘缓慢移到林栖的侧脸，动作平稳。
+阿念画外音轻声说：“我有时候会想……”“如果有一天，我连外婆长什么样子，都记不清了怎么办？”
+林栖不插话，眼神保持专注。</td>
+              <td class="pre">安静室内底噪，极轻电脑风扇声。</td>
+              <td class="pre">钢琴短暂减弱，给台词留出情绪空间。</td>
+            </tr>
+            <tr data-shot="08">
+              <td class="ep">08<br>53–61s<br>照片修复过程</td>
+              <td class="pre">景别：电脑屏幕特写
+机位：正面
+焦段参考：70mm
+运镜：固定机位
+首帧：模糊照片位于屏幕中央
+尾帧：修复后的照片逐渐清晰，保持同一构图</td>
+              <td class="pre">参考 PROP05 和 PROP06。
+镜头为笔记本电脑屏幕正面特写，屏幕边缘稳定。
+画面展示同一张祖孙合照从模糊到较清晰的修复效果。
+修复前后必须保持人物数量、人物位置、服装、姿势和背景一致。
+不让照片中的人物动起来，不增加照片原本不存在的人物或物品。
+真实修复界面、进度条和文字由后期合成，不要求模型生成文字。
+镜头固定，不旋转，不突然变焦。</td>
+              <td class="pre">轻微鼠标点击声，电脑风扇声。</td>
+              <td class="pre">柔和钢琴加入轻微高音，营造谨慎期待。</td>
+            </tr>
+            <tr data-shot="09">
+              <td class="ep">09<br>61–69s<br>重新看见外婆</td>
+              <td class="pre">景别：照片大特写
+机位：正面
+焦段参考：85mm
+运镜：缓慢推近
+首帧：修复后的祖孙照片完整出现
+尾帧：外婆的笑容位于画面中心</td>
+              <td class="pre">参考 PROP06 修复后祖孙合照。
+镜头对着修复后的照片缓慢推近。
+照片中的外婆与年幼女孩保持静态，不眨眼、不转头、不产生动态人像效果。
+画面重点是外婆自然的笑容和祖孙亲近的姿态。
+随后剪接林栖轻声说：“你看。”“她的笑容还在这里。”
+语气像陪伴者，不像产品推销。</td>
+              <td class="pre">室内安静底噪。</td>
+              <td class="pre">温暖钢琴和弦稍微展开，避免明显煽情高潮。</td>
+            </tr>
+            <tr data-shot="10">
+              <td class="ep">10<br>69–77s<br>征求同意</td>
+              <td class="pre">景别：人物中近景
+机位：平视
+焦段参考：50mm
+运镜：固定机位
+首帧：林栖看向电脑屏幕
+尾帧：鼠标停在播放按钮附近，但尚未点击</td>
+              <td class="pre">参考 REF_S1_LinQi_DeskPose 和 REF_SC_A_Desk。
+林栖坐在原位，屏幕上显示声音纪念项目界面，界面文字后期合成。
+她轻声询问：“你之前提供的外婆录音，我们整理了一段声音纪念留言。”“你想听听吗？”
+停顿片刻。
+阿念画外音回答：“嗯……我想听。”
+林栖确认对方同意后，才把鼠标移向播放按钮。
+中近景，平视固定机位，动作自然。</td>
+              <td class="pre">轻微鼠标移动声，室内底噪。</td>
+              <td class="pre">钢琴逐渐减弱，为声音纪念留言留出空间。</td>
+            </tr>
+            <tr data-shot="11">
+              <td class="ep">11<br>77–87s<br>外婆声音纪念</td>
+              <td class="pre">景别：播放界面特写与照片特写
+机位：正面
+焦段参考：85mm
+运镜：固定机位
+首帧：声音纪念播放界面
+尾帧：修复后的祖孙照片停留在画面中</td>
+              <td class="pre">参考 PROP06。
+镜头先展示电脑屏幕上的声音纪念播放界面，波形和文字由后期制作。
+随后切到修复后的祖孙照片静态特写。
+不生成外婆数字人，不让照片人物说话或移动。
+外婆声音纪念留言以年长中国女性声音播放：“丫头……”“别总责怪自己。”“好好吃饭，好好过日子。”“外婆希望你每天都开开心心的。”
+声音温暖、略带沙哑、语速缓慢，句间自然停顿。</td>
+              <td class="pre">电脑扬声器播放声音时有轻微真实设备质感，室内底噪保持很低。</td>
+              <td class="pre">N/A。此段不加配乐，突出声音纪念本身。</td>
+            </tr>
+            <tr data-shot="12">
+              <td class="ep">12<br>87–99s<br>阿念说出愧疚</td>
+              <td class="pre">景别：林栖中近景
+机位：平视
+焦段参考：50mm
+运镜：固定机位
+首帧：林栖安静看着屏幕
+尾帧：林栖轻轻点头，准备回应</td>
+              <td class="pre">参考 REF_S1_LinQi_Profile。
+林栖坐在电脑前，听完声音后没有立即说话。
+她眼神温和，轻轻点头一次，动作克制。
+阿念画外音略带哽咽但尽量保持完整语句：“我以前总觉得，最后那段时间没能多陪陪她，是我做得不够好。”
+短暂停顿后继续：“原来……我一直都在怪自己。”
+镜头为林栖中近景，固定机位，不安排夸张流泪。</td>
+              <td class="pre">室内安静底噪，几乎没有其他物体声。</td>
+              <td class="pre">极轻柔的钢琴重新进入，音量明显低于对白。</td>
+            </tr>
+            <tr data-shot="13">
+              <td class="ep">13<br>99–108s<br>回应并保存</td>
+              <td class="pre">建议拆成三镜：
+13A 林栖中近景说话
+13B 鼠标点击保存
+13C 照片保存完成的后期界面
+首帧：林栖看向屏幕
+尾帧：修复照片保存完成</td>
+              <td class="pre">参考 REF_S1_LinQi_DeskPose、REF_S1_LinQi_Hands 和 PROP06。
+林栖温和地说：“那时候的你，也只是一个想把生活过好的孩子。”“你没有办法预知以后会发生什么。”
+稍作停顿：“现在能好好记得她，也是在继续爱她。”
+随后她轻轻点击保存操作，保存成功提示由后期叠加。
+手部动作自然，鼠标和电脑位置保持一致。</td>
+              <td class="pre">轻微鼠标点击声，室内底噪。</td>
+              <td class="pre">温暖钢琴和弦缓慢展开，情绪开始落稳。</td>
+            </tr>
+            <tr data-shot="14">
+              <td class="ep">14<br>108–115s<br>主题金句</td>
+              <td class="pre">景别：桌面中景
+机位：平视
+焦段参考：35mm
+运镜：缓慢拉远
+首帧：照片特写
+尾帧：工作室桌面与台灯构成温暖画面</td>
+              <td class="pre">参考 PROP06 和 REF_SC_A_Desk。
+修复后的祖孙照片静静显示在电脑屏幕上。
+镜头从照片缓慢拉远，重新看到台灯、水杯、满天星和桌面。
+不出现人物突然动作，不改变道具位置。
+林栖画外音平静地说：“有些思念，不需要被修复成完美。”“只要我们还愿意记得，爱就没有消失。”
+画面温暖、安静，保留字幕安全区域。</td>
+              <td class="pre">安静室内底噪，极轻电脑风扇声。</td>
+              <td class="pre">钢琴旋律温柔收束，留出最后一句的余韵。</td>
+            </tr>
+            <tr data-shot="15">
+              <td class="ep">15<br>115–120s<br>悬念与片尾</td>
+              <td class="pre">景别：手机特写
+机位：桌面俯拍
+焦段参考：70mm
+运镜：轻微推进
+首帧：旧手机屏幕亮起
+尾帧：品牌片尾</td>
+              <td class="pre">先展示一部普通旧手机，屏幕亮起，出现旧照片和语音文件列表的界面。
+界面文字与文件名由后期制作，不让视频模型生成可读文字。
+阿念画外音轻声说：“林老师……我旧手机里，好像还有一些东西。”“我以前一直不敢看。”
+切回林栖温和的侧脸，她轻声回答：“没关系。”“我们可以慢慢来。”
+最后切入干净的品牌片尾画面。
+品牌文字、Logo、功能名称全部由后期合成，保持准确。</td>
+              <td class="pre">旧手机轻微提示音，室内底噪。</td>
+              <td class="pre">钢琴留下一个温暖、未完全解决的尾音，顺滑结束。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+        </div>
+      </div>
+  </div>
+</aside>
+
+</template>
+<script src="/static/studio/drama_pages/drama-components.js"></script>
+<script>DramaApp.mount('scriptBible');</script>
+<script src="/static/studio/drama_pages/drama-nav.js"></script>
+<script src="/static/studio/drama_pages/script-manage.js?v=20261130w8"></script>
+</body></html>

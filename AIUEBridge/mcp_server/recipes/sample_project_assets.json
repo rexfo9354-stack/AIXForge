@@ -1,0 +1,111 @@
+{
+  "name": "sample_project_assets",
+  "description": "创建示例蓝图 + Enhanced Input 资产（与 Content Browser 截图同类）",
+  "steps": [
+    {
+      "tool": "create_blueprint",
+      "params": {
+        "name": "BP_FocusTargetActor",
+        "path": "/Game",
+        "parent_class": "Actor"
+      }
+    },
+    {
+      "tool": "create_blueprint",
+      "params": {
+        "name": "BP_GameMode2",
+        "path": "/Game",
+        "parent_class": "GameModeBase"
+      }
+    },
+    {
+      "tool": "create_blueprint",
+      "params": {
+        "name": "BP_Pawn",
+        "path": "/Game",
+        "parent_class": "Pawn"
+      }
+    },
+    {
+      "tool": "create_blueprint",
+      "params": {
+        "name": "BP_PlayerController",
+        "path": "/Game",
+        "parent_class": "PlayerController"
+      }
+    },
+    {
+      "tool": "configure_game_mode",
+      "params": {
+        "asset_path": "/Game/BP_GameMode2",
+        "default_pawn_class": "/Game/BP_Pawn",
+        "player_controller_class": "/Game/BP_PlayerController",
+        "replay_spectator_player_controller_class": "/Game/BP_PlayerController"
+      }
+    },
+    {
+      "tool": "create_input_action",
+      "params": {
+        "name": "DragAction",
+        "path": "/Game/Input",
+        "value_type": "Axis2D"
+      }
+    },
+    {
+      "tool": "create_input_action",
+      "params": {
+        "name": "LookAction",
+        "path": "/Game/Input",
+        "value_type": "Axis2D"
+      }
+    },
+    {
+      "tool": "create_input_action",
+      "params": {
+        "name": "MiddleClickAction",
+        "path": "/Game/Input",
+        "value_type": "Boolean"
+      }
+    },
+    {
+      "tool": "create_input_action",
+      "params": {
+        "name": "ZoomAction",
+        "path": "/Game/Input",
+        "value_type": "Axis1D"
+      }
+    },
+    {
+      "tool": "create_input_mapping",
+      "params": {
+        "name": "IMC_Default",
+        "path": "/Game/Input",
+        "mappings": [
+          {
+            "action_path": "/Game/Input/DragAction",
+            "key": "LeftMouseButton",
+            "triggers": ["InputTriggerDown"]
+          },
+          {
+            "action_path": "/Game/Input/LookAction",
+            "key": "Mouse2D"
+          },
+          {
+            "action_path": "/Game/Input/ZoomAction",
+            "key": "MouseWheelAxis"
+          },
+          {
+            "action_path": "/Game/Input/MiddleClickAction",
+            "key": "MiddleMouseButton"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "read_input_mapping",
+      "params": {
+        "asset_path": "/Game/Input/IMC_Default"
+      }
+    }
+  ]
+}

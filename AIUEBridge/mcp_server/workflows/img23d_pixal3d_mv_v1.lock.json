@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "kind": "workflow_freeze_baseline",
+  "status": "ACTIVE",
+  "workflow_id": "img23d_pixal3d_mv_v1",
+  "display_name": "图生3D Pixal3D 多视图",
+  "locked_version": 1,
+  "locked_at": "2026-11-28T21:04:53+08:00",
+  "purpose": "Pixal3D 原生多视图独立模板。与 v11 图生3D Trellis2 多视图隔离，不修改或替换冻结基线。",
+
+  "mode_binding": {
+    "mode": "img23d_pixal3d",
+    "label": "图生3D · Pixal3D MV",
+    "asset_type": "MODEL",
+    "defined_in": "api/v1/generate.py :: GENERATION_MODES['img23d_pixal3d']"
+  },
+
+  "hashes": {
+    "algorithm": "sha256(raw file bytes)",
+    "workflow_json_sha256": "65fefa6d935b7ad7ef4db910b0e092747d48c6111af4b24fcfadf8dac4a88b63",
+    "schema_json_sha256": "48ea7c10863ab11245459df2e7edb6f823b60f1bd62ec162848c0555a2d34337",
+    "db_checksum": "65fefa6d935b7ad7ef4db910b0e092747d48c6111af4b24fcfadf8dac4a88b63",
+    "db_schema_hash": "48ea7c10863ab11245459df2e7edb6f823b60f1bd62ec162848c0555a2d34337"
+  },
+
+  "files": {
+    "repository_workflow": "AIUEBridge/mcp_server/workflows/comfyui/img23d_pixal3d_mv_v1.json",
+    "repository_schema": "AIUEBridge/mcp_server/workflows/comfyui/img23d_pixal3d_mv_v1.schema.json",
+    "runtime_workflow": "Saved/AIUEBridgeData/workflows/comfyui/img23d_pixal3d_mv_v1/v1/workflow.json",
+    "runtime_schema": "Saved/AIUEBridgeData/workflows/comfyui/img23d_pixal3d_mv_v1/v1/schema.json"
+  },
+
+  "consistency": {
+    "repository_equals_runtime": true,
+    "db_checksum_equals_file_sha256": true,
+    "db_schema_hash_equals_schema_sha256": true,
+    "validate_endpoint_valid": true,
+    "enabled": true,
+    "is_default": false,
+    "resource_class": "GPU_HEAVY",
+    "output_node": "322",
+    "output_kind": "3d / GLB",
+    "max_batch": 8
+  },
+
+  "dependencies": {
+    "models": [
+      "pixal3d_multiview_int8_convrot.safetensors",
+      "trellis_2_shape_vae_bf16.safetensors",
+      "trellis_2_texture_vae_bf16.safetensors",
+      "dino_v3_L_naf_fp32.safetensors"
+    ],
+    "custom_nodes": [],
+    "comfyui_version_baseline": "0.42.0"
+  },
+
+  "parameters": {
+    "required": ["images"],
+    "keys": ["images", "ss_steps", "ss_cfg", "slat_steps", "sampler_name", "texture_steps", "target_resolution", "texture_size", "target_face_count", "remesh_resolution", "seed", "filename_prefix"],
+    "no_prompt": "此模板 schema 不含 prompt；前端 buildParameters 不得把创作框文本塞进 parameters。",
+    "image_mapping": "images[0..3] -> Pixal3DMultiViewConditioning::front/left/back/right；1~3 张时缺失视角输入自动省略。"
+  },
+
+  "key_fixes": [
+    "从 v11 冻结模板派生，但移除单图 LoadImage、BatchImagesNode、抠图/裁剪链、Pixal3DConditioning 与未使用的 Pixal3DMultiViewConditioning，避免残留 {{image}} 与 {{remove_background}} token。",
+    "UNETLoader 切换为 pixal3d_multiview_int8_convrot.safetensors；节点 400 改为 Pixal3DMultiViewConditioning，输出仍接 KSampler 3 与 Trellis2ShapeStage 91。",
+    "schema 的 images 限制为 1~4 张；registry 新增 multi_image.mode=named，动态 LoadImage 接到 front/left/back/right，缺失视角省略。",
+    "不需要 birefnet、comfy_switch_node 与 trellis2_multi_image.py；这些依赖已从新模板移除。",
+    "产物提取仍识别 history 中 3d 键下的 GLB（节点 322），批量链复用 workflow + asset_register 两步。"
+  ],
+
+  "verification": {
+    "command_files": "sha256sum AIUEBridge/mcp_server/workflows/comfyui/img23d_pixal3d_mv_v1.json AIUEBridge/mcp_server/workflows/comfyui/img23d_pixal3d_mv_v1.schema.json",
+    "command_db": "curl -sS http://127.0.0.1:8080/api/v1/workflows/img23d_pixal3d_mv_v1",
+    "command_validate": "curl -sS -X POST http://127.0.0.1:8080/api/v1/workflows/img23d_pixal3d_mv_v1/validate",
+    "pass_condition": "两个 sha256 分别等于 hashes.workflow_json_sha256 / hashes.schema_json_sha256，且 DB 的 version=1、checksum 与 hashes.db_checksum 相同、valid=true。"
+  },
+
+  "operational_notes": [
+    "本文件放在 workflows/ 而非 workflows/comfyui/：后者所有 *.json 都会被启动逻辑当作新工作流模板注册。",
+    "v11 img23d_trellis2_multi 仍为 FROZEN 生产基线；本模板是独立 v1，不设置 is_default。",
+    "首次真实生成前需要确认 MV 权重文件已下载并出现在 ComfyUI UNETLoader 列表中。"
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        50
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 1,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1000
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            1001
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "bride.png"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        170
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 2,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1002
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            1003
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "groom.png"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "KlingOmniProImageToVideoNode",
+      "pos": [
+        450,
+        50
+      ],
+      "size": [
+        400,
+        300
+      ],
+      "flags": 0,
+      "order": 3,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            2000
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "video_id",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "duration",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "kling-v3-omni",
+        "A close-up side profile shot of a beautiful Chinese bride in red wedding dress with golden floral crown. Her eyes are slightly reddened, on the verge of tears. The scene is extreme shallow depth of field with everything blurred behind her. She picks up a smartphone with both hands. The screen lights up casting a soft glow on her face. Behind her, the groom's hand gently covers hers from the side, nodding softly. Her thumb moves to press the dial button. Warm side lighting. Her lips barely move once, keeping expression controlled. Emotional but restrained. Cinematic close-up, intimate atmosphere. No text on phone screen.",
+        "16:9",
+        10,
+        [
+          "bride.png",
+          "groom.png"
+        ],
+        "1080p",
+        "disabled",
+        false,
+        114865
+      ]
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        900,
+        50
+      ],
+      "size": [
+        315,
+        270
+      ],
+      "flags": 0,
+      "order": 4,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "FILENAME",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "Scene2_Dial",
+        "video/h264-mp4",
+        "none",
+        1,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "type": "PreviewAny",
+      "pos": [
+        1250,
+        50
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 5,
+      "mode": 0,
+      "outputs": [],
+      "properties": {},
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      2000,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ],
+    [
+      2001,
+      3,
+      0,
+      5,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}

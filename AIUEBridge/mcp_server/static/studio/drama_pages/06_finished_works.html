@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>成片管理 - AI短剧制作平台</title>
+<link rel="stylesheet" href="/static/studio/drama_pages/drama-shell.css"><link rel="stylesheet" href="/static/studio/drama_pages/project-ui.css"></head><body data-drama-page="finished">
+<template id="drama-page-template"><div class="page-intro"><div><div class="eyebrow">后期制作 / 成片管理</div><h1>管理你的短剧作品</h1><p>集中查看生成完成的视频，完成审核、版本整理、下载和交付。</p></div><div class="actions"><button class="secondary" onclick="toast('已保存当前页面')">保存</button></div></div>
+<div class="tabs"><button class="active" onclick="setTab(this)">全部作品</button><button class="" onclick="setTab(this)">制作中</button><button class="" onclick="setTab(this)">已完成</button></div>
+
+<div class="toolbar"><div class="filters" id="wj-film-filters"></div>
+        <div class="actions"><input class="search" placeholder="搜索作品名称…"><button class="secondary">筛选⌄</button><button class="primary" onclick="toast('上传作品入口已打开')">⇧ 上传作品</button></div></div>
+<div class="grid three" id="wj-films"></div>
+<div class="section-head"><div><h3>交付检查</h3><p>导出前确认成片质量</p></div></div>
+<div class="grid four" id="wj-checklist"></div>
+
+</template>
+
+<script src="/static/studio/drama_pages/drama-components.js"></script>
+<script>DramaApp.mount('finished');</script>
+<script src="/static/studio/drama_pages/drama-nav.js"></script>
+<script src="/static/studio/drama_pages/project-data.js"></script>
+<script src="/static/studio/drama_pages/project-ui.js"></script>
+</body></html>

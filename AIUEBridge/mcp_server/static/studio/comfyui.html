@@ -1,0 +1,447 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComfyUI — AIXForge · 智能体执行与研发平台</title>
+  <link rel="stylesheet" href="/static/style.css?v=20261212b" />
+  <style>
+    body.comfy-page .app-body { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+    .comfy-stage {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg);
+    }
+    .comfy-head {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 20px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+    .comfy-title { min-width: 0; }
+    .comfy-title h2 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .comfy-title p {
+      margin-top: 2px;
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+    .comfy-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-left: auto;
+      min-width: 0;
+    }
+    .comfy-run {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .comfy-run[hidden] { display: none; }
+    .comfy-run-track {
+      width: 88px;
+      height: 4px;
+      background: var(--bg-hover);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .comfy-run-fill {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.15s linear;
+    }
+    .comfy-run-value {
+      min-width: 32px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+    .comfy-thumb {
+      display: block;
+      flex: none;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .comfy-thumb[hidden] { display: none; }
+    .comfy-thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .comfy-meta code {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      white-space: nowrap;
+    }
+    .comfy-frame-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #0b0e13;
+    }
+    .comfy-frame-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #0b0e13;
+    }
+    .comfy-offline {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 24px;
+      text-align: center;
+      background: var(--bg);
+    }
+    .comfy-offline[hidden] { display: none; }
+    .comfy-offline strong { font-size: var(--text-md); }
+    .comfy-offline p {
+      max-width: 520px;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+    .comfy-offline code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .comfy-offline .btn { margin-top: 8px; }
+  </style>
+</head>
+<body class="comfy-page">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-icon">UE</span>
+        <span class="brand-text">
+          <h1>AIXForge</h1>
+          <p>智能体执行与研发平台</p>
+        </span>
+      </a>
+
+      <div class="topbar-spacer"></div>
+
+      <div class="status-bar">
+        <div class="status-chip" id="chip-comfy">
+          <span class="dot"></span>
+          <span class="label">ComfyUI</span>
+          <span class="value">…</span>
+        </div>
+        <div class="status-chip" id="chip-queue">
+          <span class="label">队列</span>
+          <span class="value">—</span>
+        </div>
+      </div>
+
+      <button class="btn-icon btn-refresh" id="btn-check" type="button" title="刷新状态">↻</button>
+    </header>
+
+    <div class="app-body">
+      <aside class="global-rail" id="global-nav" aria-label="全局导航"></aside>
+
+      <main class="comfy-stage">
+        <div class="comfy-head">
+          <div class="comfy-title">
+            <h2>ComfyUI 节点工作台</h2>
+            <p>生成式图像 / 贴图流水线 · 结果可直接落入资产中心</p>
+          </div>
+          <div class="comfy-meta">
+            <div class="comfy-run" id="comfy-run" hidden>
+              <span id="run-label">执行中</span>
+              <span class="comfy-run-track"><span class="comfy-run-fill" id="run-fill"></span></span>
+              <span class="comfy-run-value" id="run-value">0%</span>
+            </div>
+            <a class="comfy-thumb" id="comfy-thumb" href="#" target="_blank" rel="noopener" title="最近一次输出" hidden>
+              <img id="comfy-thumb-img" alt="最近输出" />
+            </a>
+            <code data-comfy-url>http://127.0.0.1:8188</code>
+            <a class="btn ghost btn-sm" id="btn-open" href="http://127.0.0.1:8188/" target="_blank" rel="noopener">新窗口打开</a>
+            <button class="btn ghost btn-sm" id="btn-reload" type="button">重新加载</button>
+          </div>
+        </div>
+
+        <div class="comfy-frame-wrap">
+          <iframe
+            id="comfy-frame"
+            title="ComfyUI"
+            allow="clipboard-read; clipboard-write; fullscreen"
+          ></iframe>
+          <div class="comfy-offline" id="comfy-offline" hidden>
+            <strong>未连接到 ComfyUI</strong>
+            <p>请确认 <code data-comfy-url>http://127.0.0.1:8188</code> 已启动，或在「运维」页修改 ComfyUI 地址。</p>
+            <button class="btn ghost btn-sm" id="btn-retry" type="button">重试连接</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/global-nav.js?v=20261201a"></script>
+  <script>
+    (function () {
+      const chip = document.getElementById("chip-comfy");
+      const chipValue = chip.querySelector(".value");
+      const queueChip = document.getElementById("chip-queue");
+      const queueValue = queueChip.querySelector(".value");
+      const offline = document.getElementById("comfy-offline");
+      const frame = document.getElementById("comfy-frame");
+      const openLink = document.getElementById("btn-open");
+      const reloadBtn = document.getElementById("btn-reload");
+      const retryBtn = document.getElementById("btn-retry");
+      const checkBtn = document.getElementById("btn-check");
+      const urlLabels = document.querySelectorAll("[data-comfy-url]");
+      const run = document.getElementById("comfy-run");
+      const runLabel = document.getElementById("run-label");
+      const runFill = document.getElementById("run-fill");
+      const runValue = document.getElementById("run-value");
+      const thumb = document.getElementById("comfy-thumb");
+      const thumbImg = document.getElementById("comfy-thumb-img");
+
+      const DEFAULT_URL = "http://127.0.0.1:8188";
+      let base = DEFAULT_URL;
+      let frameLoaded = false;
+      let ws = null;
+      let wsRetry = 0;
+      let wsTimer = null;
+
+      function normalize(raw) {
+        try {
+          const url = new URL(raw || DEFAULT_URL);
+          const local = ["127.0.0.1", "localhost"].includes(url.hostname);
+          if (local && !["127.0.0.1", "localhost"].includes(location.hostname)) {
+            url.hostname = location.hostname;
+          }
+          return url.origin + url.pathname.replace(/\/+$/, "");
+        } catch (err) {
+          return DEFAULT_URL;
+        }
+      }
+
+      function paintUrl() {
+        const target = base + "/";
+        urlLabels.forEach((el) => { el.textContent = target; });
+        openLink.href = target;
+        if (!frameLoaded) {
+          frame.src = target;
+          frameLoaded = true;
+        }
+      }
+
+      function setState(ok, text) {
+        chip.classList.toggle("ok", ok);
+        chip.classList.toggle("err", !ok);
+        chipValue.textContent = text;
+        offline.hidden = ok;
+      }
+
+      async function loadConfig() {
+        try {
+          const res = await fetch("/api/v1/config", { cache: "no-store" });
+          const data = await res.json();
+          base = normalize(data.comfyui_url);
+        } catch (err) {
+          base = normalize(DEFAULT_URL);
+        }
+        paintUrl();
+      }
+
+      async function check() {
+        try {
+          const res = await fetch("/api/v1/health/comfyui", { cache: "no-store" });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) throw new Error(data.error || "offline");
+          setState(true, data.version ? "v" + data.version : "在线");
+          queueValue.textContent = typeof data.queue_depth === "number" ? data.queue_depth + " 个任务" : "—";
+        } catch (err) {
+          setState(false, "离线");
+          queueValue.textContent = "—";
+        }
+      }
+
+      // ---------------- 实时执行状态：直连 ComfyUI WebSocket ----------------
+      function setRun(active, label, percent) {
+        run.hidden = !active;
+        if (!active) return;
+        runLabel.textContent = label || "执行中";
+        const value = Math.max(0, Math.min(100, Math.round(percent || 0)));
+        runFill.style.width = value + "%";
+        runValue.textContent = value + "%";
+      }
+
+      function showOutput(images) {
+        if (!Array.isArray(images) || !images.length) return;
+        const image = images[0];
+        if (!image || !image.filename) return;
+        const params = new URLSearchParams({
+          filename: image.filename,
+          subfolder: image.subfolder || "",
+          type: image.type || "output",
+        });
+        const href = "/api/v1/comfyui/view?" + params.toString();
+        thumbImg.src = href;
+        thumb.href = href;
+        thumb.hidden = false;
+      }
+
+      function handleEvent(message) {
+        const type = message && message.type;
+        const data = (message && message.data) || {};
+        if (type === "status") {
+          const info = (data.status && data.status.exec_info) || {};
+          if (typeof info.queue_remaining === "number") {
+            queueValue.textContent = info.queue_remaining + " 个任务";
+          }
+          return;
+        }
+        if (type === "execution_start") {
+          setRun(true, "执行中", 0);
+          return;
+        }
+        if (type === "executing") {
+          if (data.node == null) {
+            setRun(false);
+            return;
+          }
+          setRun(true, "节点 " + data.node, parseFloat(runValue.textContent) || 0);
+          return;
+        }
+        if (type === "progress") {
+          const max = Number(data.max) || 0;
+          const value = Number(data.value) || 0;
+          setRun(true, data.node ? "节点 " + data.node : "执行中", max > 0 ? (value / max) * 100 : 0);
+          return;
+        }
+        if (type === "executed") {
+          showOutput((data.output || {}).images);
+          return;
+        }
+        if (type === "execution_error") {
+          setRun(false);
+          chip.classList.add("err");
+          chipValue.textContent = "执行失败";
+          return;
+        }
+        if (type === "execution_interrupted") {
+          setRun(false);
+          return;
+        }
+      }
+
+      function scheduleReconnect() {
+        if (wsTimer) return;
+        const delay = Math.min(10000, 1000 * Math.pow(2, Math.min(wsRetry, 4)));
+        wsRetry += 1;
+        wsTimer = setTimeout(function () {
+          wsTimer = null;
+          connectWs();
+        }, delay);
+      }
+
+      function connectWs() {
+        if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+        if (!base) return;
+        // ComfyUI 校验 Origin，浏览器不能跨源直连，统一走 8080 的同源代理
+        const scheme = location.protocol === "https:" ? "wss:" : "ws:";
+        const url = scheme + "//" + location.host + "/api/v1/comfyui/ws";
+        try {
+          ws = new WebSocket(url);
+        } catch (err) {
+          scheduleReconnect();
+          return;
+        }
+        ws.onopen = function () { wsRetry = 0; };
+        ws.onmessage = function (event) {
+          if (typeof event.data !== "string") return;
+          try {
+            handleEvent(JSON.parse(event.data));
+          } catch (err) {
+            // 非 JSON 帧（二进制预览）直接忽略
+          }
+        };
+        ws.onclose = function () {
+          ws = null;
+          scheduleReconnect();
+        };
+        ws.onerror = function () {
+          if (ws) { try { ws.close(); } catch (err) {} }
+        };
+      }
+
+      function resetConnection() {
+        if (wsTimer) { clearTimeout(wsTimer); wsTimer = null; }
+        if (ws) { try { ws.close(); } catch (err) {} ws = null; }
+        wsRetry = 0;
+      }
+
+      reloadBtn.addEventListener("click", () => {
+        frame.src = base + "/";
+        resetConnection();
+        connectWs();
+        check();
+      });
+      retryBtn.addEventListener("click", () => {
+        frameLoaded = true;
+        loadConfig().then(() => {
+          frame.src = base + "/";
+          resetConnection();
+          connectWs();
+          check();
+        });
+      });
+      checkBtn.addEventListener("click", () => {
+        loadConfig().then(() => {
+          resetConnection();
+          connectWs();
+          check();
+        });
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && (!ws || ws.readyState > WebSocket.OPEN)) connectWs();
+      });
+
+      window.GlobalNav.mount(document.getElementById("global-nav"));
+
+      loadConfig().then(() => {
+        check();
+        connectWs();
+      });
+      setInterval(check, 20000);
+    })();
+  </script>
+</body>
+</html>

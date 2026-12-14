@@ -1,0 +1,66 @@
+{
+  "type": "object",
+  "required": ["prompt"],
+  "additionalProperties": false,
+  "properties": {
+    "prompt": {
+      "type": "string",
+      "description": "画面描述（英文效果最稳），如 cinematic portrait of a young artist, natural daylight"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 256,
+      "maximum": 2048,
+      "multipleOf": 64,
+      "default": 1024,
+      "description": "输出宽度，默认 1024"
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 256,
+      "maximum": 2048,
+      "multipleOf": 64,
+      "default": 1024,
+      "description": "输出高度，默认 1024"
+    },
+    "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295, "default": 42},
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 20,
+      "description": "官方 FLUX.1-dev 模板默认 20 步"
+    },
+    "cfg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20,
+      "default": 1.0,
+      "description": "FLUX.1-dev 使用 CFG=1，负条件由 ConditioningZeroOut 生成"
+    }
+  },
+  "examples": [
+    {
+      "prompt": "Cinematic portrait of a young artist, messy bun hair, warm natural daylight, shallow depth of field, film grain, high detail, realistic photo",
+      "width": 1024,
+      "height": 1024,
+      "seed": 42
+    }
+  ],
+  "x-comfyui": {
+    "mapping": {
+      "prompt": {"node": "2", "input": "text"},
+      "width": {"node": "4", "input": "width"},
+      "height": {"node": "4", "input": "height"},
+      "seed": {"node": "5", "input": "seed"},
+      "steps": {"node": "5", "input": "steps"},
+      "cfg": {"node": "5", "input": "cfg"}
+    },
+    "outputs": {"node": "7"},
+    "limits": {"formats": ["PNG"], "max_width": 2048, "max_height": 2048},
+    "dependencies": {
+      "models": ["flux1-dev-fp8.safetensors"],
+      "custom_nodes": []
+    }
+  }
+}

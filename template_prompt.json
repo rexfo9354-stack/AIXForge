@@ -1,0 +1,321 @@
+{
+  "prompt": {
+    "171": {
+      "inputs": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
+        "device": "default"
+      },
+      "class_type": "CLIPLoader",
+      "_meta": {
+        "title": "加载CLIP"
+      }
+    },
+    "172": {
+      "inputs": {
+        "vae_name": "MiniMax\\minimax_h3_video_vae_fp16.safetensors"
+      },
+      "class_type": "VAELoader",
+      "_meta": {
+        "title": "加载VAE"
+      }
+    },
+    "173": {
+      "inputs": {
+        "vae_name": "MiniMax\\minimax_h3_audio_vae_fp32.safetensors"
+      },
+      "class_type": "VAELoader",
+      "_meta": {
+        "title": "加载VAE"
+      }
+    },
+    "174": {
+      "inputs": {
+        "unet_name": "MiniMax\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "class_type": "UNETLoader",
+      "_meta": {
+        "title": "UNet加载器"
+      }
+    },
+    "175": {
+      "inputs": {
+        "value": 12.0
+      },
+      "class_type": "PrimitiveFloat",
+      "_meta": {
+        "title": "浮点数"
+      }
+    },
+    "176": {
+      "inputs": {
+        "expression": "max(5,round(a*24))+(5-(max(5, round(a * 24))%17))%17",
+        "values.a": [
+          "175",
+          0
+        ]
+      },
+      "class_type": "ComfyMathExpression",
+      "_meta": {
+        "title": "数学表达式"
+      }
+    },
+    "177": {
+      "inputs": {
+        "image": "ComfyUI_temp_xcrpu_00001_.png"
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "加载图像"
+      }
+    },
+    "178": {
+      "inputs": {
+        "image": "ComfyUI_temp_gdqar_00001_.png"
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "加载图像"
+      }
+    },
+    "179": {
+      "inputs": {
+        "image": "ComfyUI_temp_pnxgj_00002_.png"
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "加载图像"
+      }
+    },
+    "180": {
+      "inputs": {
+        "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+        "strength_model": 0.75,
+        "model": [
+          "174",
+          0
+        ]
+      },
+      "class_type": "LoraLoaderModelOnly",
+      "_meta": {
+        "title": "LoRA加载器（仅模型）"
+      }
+    },
+    "181": {
+      "inputs": {
+        "aspect_ratio": "9:16 (Portrait Widescreen)",
+        "megapixels": 0.2,
+        "multiple": 32
+      },
+      "class_type": "ResolutionSelector",
+      "_meta": {
+        "title": "分辨率选择器"
+      }
+    },
+    "182": {
+      "inputs": {
+        "prompt": "subject_definitions:\n<Subject 1> is the groom referenced from <Picture 1>: a Chinese man in his early thirties with short black hair, a navy suit, a white dress shirt, a burgundy tie, and a red rose boutonniere with small white blossoms and a red ribbon.\n<Subject 2> is the bride referenced from <Picture 3>: a young Chinese woman with long dark hair in a high updo, a gold floral headdress, and a red Chinese wedding dress with gold floral embroidery, wide sleeves, and a long red train.\n<Subject 3> is the empty seat referenced from <Picture 2>: a gold banquet chair left vacant, with a bouquet of white roses draped over the chair back.\n<Subject 4> is the elderly woman referenced from <Picture 4>: short gray hair, a dark red knit sweater, and brown trousers. She does not appear in this shot.\n\nsummary:\n[reference generation] One continuous shot of about 12 seconds in a bright modern Chinese wedding banquet hall. <Subject 1> sits at the seat of honor, <Subject 2> stands at his side, and the camera pushes in toward the empty <Subject 3> seat and a phone on a stand. An off-screen master of ceremonies asks who the seat is for. <Subject 4> never enters the frame.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - short black hair, navy suit, white shirt, burgundy tie, and red rose boutonniere stay as in <Picture 1>.\n<Subject 2> (appears in [Shot 1]): fully_preserved - long dark updo, gold floral headdress, and red embroidered Chinese wedding dress stay as in <Picture 3>.\n<Subject 3> (appears in [Shot 1]): partially_preserved - the vacant gold chair and white rose bouquet stay; the table is a round ten-seat banquet table covered by a crisp red cloth rather than the white cloth in <Picture 2>.\n<Subject 4> (absent from [Shot 1]): weak_reference - her face and clothing are not shown; the seat beside the groom stays empty and she never enters the frame.\n\ndetailed_description:\nThe target video is live-action and cinematic, with shallow depth of field and warm light from pendant lamps.\n[Shot 1] A vertical medium shot frames a perfectly round ten-seat table in a bright modern Chinese wedding banquet hall. The table is covered by a crisp red tablecloth, and its circular edge reads clearly across the lower frame. Warm pendant lamps hang above the hall. Chinese guests fill the seats in varied clothing, each with a different back silhouette and sitting posture; guests farther from the lens fall soft. <Subject 1>, the groom from <Picture 1>, a Chinese man in his early thirties with short black hair, sits at the seat of honor in a navy suit, white shirt, burgundy tie, and red rose boutonniere. <Subject 2>, the bride from <Picture 3>, stands at his side in a red Chinese wedding dress with gold floral embroidery, a gold floral headdress, and long dark hair in a high updo. The seat beside the groom is <Subject 3>, the empty gold chair from <Picture 2>, with a bouquet of white roses draped over the chair back and nobody sitting in it. A phone is fixed on a small stand on the red tablecloth directly in front of that empty seat. <Subject 4>, the elderly woman from <Picture 4>, does not appear on the phone screen or anywhere in the hall. The camera pushes in at slow speed toward the empty seat and the phone. A moment after the shot opens, the off-screen master of ceremonies, a steady warm male voice with a smile in the tone (S1), says in an off-screen voiceover: <d>[Chinese] 各位亲友，稍等一下——主桌这边还空一个位置。我先替大家问一句，这个位置，是留给谁的呀？</d> He never enters the frame. The groom, the bride, and the seated guests keep their lips completely closed while his line plays. He finishes the line before the camera settles. The push ends on the empty seat, the phone, and the red cloth.\n\noverall_soundscape:\nLow banquet chatter continues under the hall, with light touches of cups and chopsticks. Clothing and chairs shift softly beneath the room tone.\n\nnon_diegetic_music:\nSingle piano notes at a slow tempo and low volume, spaced widely apart, with no percussion. The pattern stays quiet under the voiceover and does not rise.",
+        "width": [
+          "181",
+          0
+        ],
+        "height": [
+          "181",
+          1
+        ],
+        "length": [
+          "176",
+          1
+        ],
+        "ref_image_size": "max",
+        "clip": [
+          "171",
+          0
+        ],
+        "vae": [
+          "172",
+          0
+        ],
+        "audio_vae": [
+          "173",
+          0
+        ],
+        "ref_images.ref_image_0": [
+          "179",
+          0
+        ],
+        "ref_images.ref_image_1": [
+          "188",
+          0
+        ],
+        "ref_images.ref_image_2": [
+          "177",
+          0
+        ],
+        "ref_images.ref_image_3": [
+          "178",
+          0
+        ]
+      },
+      "class_type": "MiniMaxH3ReferenceToVideo",
+      "_meta": {
+        "title": "MiniMax H3 参考转视频"
+      }
+    },
+    "183": {
+      "inputs": {
+        "sampler_name": "res_multistep"
+      },
+      "class_type": "KSamplerSelect",
+      "_meta": {
+        "title": "K采样器选择"
+      }
+    },
+    "184": {
+      "inputs": {
+        "noise_seed": 690951664960453
+      },
+      "class_type": "RandomNoise",
+      "_meta": {
+        "title": "随机噪波"
+      }
+    },
+    "185": {
+      "inputs": {
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0,
+        "model": [
+          "174",
+          0
+        ]
+      },
+      "class_type": "BasicScheduler",
+      "_meta": {
+        "title": "基本调度器"
+      }
+    },
+    "186": {
+      "inputs": {
+        "model": [
+          "180",
+          0
+        ],
+        "conditioning": [
+          "182",
+          0
+        ]
+      },
+      "class_type": "BasicGuider",
+      "_meta": {
+        "title": "基本引导器"
+      }
+    },
+    "188": {
+      "inputs": {
+        "image": "12.png"
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "加载图像"
+      }
+    },
+    "189": {
+      "inputs": {
+        "noise": [
+          "184",
+          0
+        ],
+        "guider": [
+          "186",
+          0
+        ],
+        "sampler": [
+          "183",
+          0
+        ],
+        "sigmas": [
+          "185",
+          0
+        ],
+        "latent_image": [
+          "182",
+          1
+        ]
+      },
+      "class_type": "SamplerCustomAdvanced",
+      "_meta": {
+        "title": "自定义采样器（高级）"
+      }
+    },
+    "190": {
+      "inputs": {
+        "samples": [
+          "189",
+          0
+        ],
+        "vae": [
+          "173",
+          0
+        ]
+      },
+      "class_type": "VAEDecodeAudio",
+      "_meta": {
+        "title": "VAE解码（音频）"
+      }
+    },
+    "191": {
+      "inputs": {
+        "samples": [
+          "189",
+          0
+        ],
+        "vae": [
+          "172",
+          0
+        ]
+      },
+      "class_type": "VAEDecode",
+      "_meta": {
+        "title": "VAE解码"
+      }
+    },
+    "192": {
+      "inputs": {
+        "fps": 24.0,
+        "bit_depth": 8,
+        "color_space": "sRGB",
+        "codec": "none",
+        "images": [
+          "191",
+          0
+        ],
+        "audio": [
+          "190",
+          0
+        ]
+      },
+      "class_type": "CreateVideo",
+      "_meta": {
+        "title": "创建视频"
+      }
+    },
+    "193": {
+      "inputs": {
+        "filename_prefix": "video/ComfyUI",
+        "format": "auto",
+        "format.codec": "auto",
+        "codec": "auto",
+        "video": [
+          "192",
+          0
+        ]
+      },
+      "class_type": "SaveVideo",
+      "_meta": {
+        "title": "保存视频"
+      }
+    }
+  }
+}

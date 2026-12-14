@@ -1,0 +1,62 @@
+.prompt-doc-panel{padding:0;overflow:hidden}
+.prompt-doc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 18px;border-bottom:1px solid var(--line);background:#101c34}
+.prompt-doc-toolbar h2{margin:0;font-size:14px}
+.prompt-doc-toolbar p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.prompt-doc-toolbar .actions{display:flex;align-items:center;gap:8px}
+.prompt-doc-toolbar button,.prompt-doc-toolbar a{border:1px solid #33486e;background:#152440;color:#cfe0ff;border-radius:8px;padding:7px 12px;font-size:11px;cursor:pointer;text-decoration:none;transition:.15s}
+.prompt-doc-toolbar button:hover,.prompt-doc-toolbar a:hover{background:#1c3157;border-color:#4d80d6}
+.prompt-doc{max-height:calc(100vh - 250px);min-height:420px;overflow:auto;padding:24px 30px 40px;color:#d6e2f7;font-size:13px;line-height:1.8}
+.prompt-doc h1,.prompt-doc h2,.prompt-doc h3,.prompt-doc h4{color:#eef4ff;line-height:1.35}
+.prompt-doc h1{font-size:24px;margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.prompt-doc h2{font-size:18px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid #263a61}
+.prompt-doc h3{font-size:15px;margin:24px 0 10px;color:#9fc3ff}
+.prompt-doc h4{font-size:13px;margin:18px 0 8px}
+.prompt-doc p{margin:9px 0}
+.prompt-doc strong{color:#fff}
+.prompt-doc ul,.prompt-doc ol{margin:9px 0 14px;padding-left:24px}
+.prompt-doc li{margin:5px 0}
+.prompt-doc .task-list{list-style:none;padding-left:2px}
+.prompt-doc .task-list li{display:flex;align-items:flex-start;gap:9px}
+.prompt-doc .task-list input{margin:5px 0 0;accent-color:#4b8bff}
+.prompt-doc blockquote{margin:14px 0;padding:11px 15px;border-left:3px solid #4b8bff;background:#12203a;border-radius:0 8px 8px 0;color:#b8cbeb}
+.prompt-doc blockquote p{margin:0}
+.prompt-doc hr{border:0;border-top:1px solid #263a61;margin:28px 0}
+.prompt-doc table{width:100%;margin:14px 0 20px;border-collapse:collapse;font-size:12px;line-height:1.65;background:#101b33}
+.prompt-doc th,.prompt-doc td{border:1px solid #2a3f66;padding:8px 10px;vertical-align:top;text-align:left}
+.prompt-doc th{background:#182a4c;color:#dce9ff;font-weight:600;white-space:nowrap}
+.prompt-doc tr:nth-child(even) td{background:#0f1a30}
+.prompt-doc .align-center{text-align:center}
+.prompt-doc .align-right{text-align:right}
+.prompt-doc pre{margin:12px 0 18px;padding:14px 16px;background:#080f1f;border:1px solid #263a61;border-radius:9px;overflow:auto;font-size:12px;line-height:1.6;color:#c8d9f5}
+.prompt-doc code{font-family:Consolas,"Courier New",monospace;font-size:12px;background:#182949;border-radius:4px;padding:2px 5px}
+.prompt-doc pre code{background:transparent;padding:0;color:inherit}
+.prompt-doc a{color:#79b0ff}
+.prompt-doc-loading,.prompt-doc-error{padding:40px 10px;text-align:center;color:var(--muted);font-size:13px}
+.prompt-doc-error{color:#ff9d9d}
+@media(max-width:700px){.prompt-doc{max-height:none;padding:18px 16px 30px}.prompt-doc h1{font-size:20px}.prompt-doc h2{font-size:16px}.prompt-doc table{display:block;overflow:auto;white-space:nowrap}.prompt-doc-toolbar{align-items:flex-start}}
+
+/* 提示词文档目录：规范与模板互相跳转，当前文档高亮 */
+.prompt-doc-catalog{display:flex;gap:11px;flex-wrap:wrap;margin:0 0 18px}
+.prompt-doc-catalog a{display:flex;flex-direction:column;gap:4px;min-width:248px;max-width:330px;flex:1 1 248px;padding:12px 15px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(145deg,#14213d,#101a31);text-decoration:none;color:#cbd9f5;transition:.15s}
+.prompt-doc-catalog a:hover{border-color:#4d80d6;transform:translateY(-1px)}
+.prompt-doc-catalog a.active{border-color:#4b8bff;box-shadow:inset 0 0 0 1px #4b8bff55;background:linear-gradient(145deg,#1a3262,#122246)}
+.prompt-doc-catalog .cat-index{font-size:10px;letter-spacing:1px;color:#75a6ff}
+.prompt-doc-catalog b{font-size:13px;color:#eef4ff;font-weight:650}
+.prompt-doc-catalog small{font-size:11px;color:var(--muted)}
+
+/* YAML 字段速览 */
+.prompt-field-strip{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.prompt-field-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #2a4168;border-radius:9px;background:#101d36}
+.prompt-field-chip i{font-style:normal;font-size:10px;color:#75a6ff;letter-spacing:.5px}
+.prompt-field-chip b{font-size:11px;color:#d9e6ff;font-family:Consolas,"Courier New",monospace;font-weight:600}
+.prompt-field-chip small{font-size:10px;color:var(--muted)}
+
+/* YAML 原文高亮 */
+.yaml-code{margin:0;padding:18px 20px 24px;background:#080f1f;border:1px solid #263a61;border-radius:9px;overflow:auto;font-family:Consolas,"Courier New",monospace;font-size:12.5px;line-height:1.9;color:#d6e2f7;white-space:pre-wrap;word-break:break-word;tab-size:2}
+.yaml-code code{font:inherit;color:inherit;background:transparent;padding:0}
+.yaml-key{color:#7fb4ff;font-weight:650}
+.yaml-block{color:#f3bd58;font-weight:650}
+.yaml-tag{color:#70e3bb}
+.yaml-shot{color:#f0a6d8}
+.yaml-state{color:#f3bd58}
+@media(max-width:700px){.prompt-doc-catalog a{min-width:0;flex:1 1 100%}.yaml-code{font-size:12px;padding:14px 13px 20px}}

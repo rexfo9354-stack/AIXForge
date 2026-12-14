@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>任务中心 - AI短剧制作平台</title>
+<link rel="stylesheet" href="/static/studio/drama_pages/drama-shell.css"><link rel="stylesheet" href="/static/studio/drama_pages/project-ui.css"></head><body data-drama-page="tasks">
+<template id="drama-page-template"><div class="page-intro"><div><div class="eyebrow">运行管理 / 任务中心</div><h1>所有生产任务，一目了然</h1><p>集中追踪图片、视频、音频和合成任务，查看进度、处理失败任务并定位生成结果。</p></div><div class="actions"><button class="secondary" onclick="toast('已保存当前页面')">保存</button></div></div>
+<div class="tabs"><button class="active" onclick="setTab(this)">全部任务</button><button class="" onclick="setTab(this)">进行中</button><button class="" onclick="setTab(this)">已完成</button><button class="" onclick="setTab(this)">已失败</button></div>
+
+<div class="grid four" id="wj-task-stats"></div>
+<div class="toolbar"><div class="filters"><button class="filter active">全部任务</button><button class="filter">图片生成</button><button class="filter">视频生成</button><button class="filter">音频生成</button><button class="filter">视频合成</button></div><div class="actions"><input class="search" placeholder="搜索任务名称…"><button class="secondary">最近7天⌄</button></div></div>
+<div class="panel table-panel"><div class="table-row task-head"><span>任务名称</span><span>任务类型</span><span>创建时间</span><span>状态与进度</span><span>操作</span></div>
+<div id="wj-tasks"></div>
+
+
+
+</div>
+<div class="section-head"><div><h3>任务运行情况</h3><p>当前任务队列概览</p></div></div><div class="grid two"><div class="panel"><h4>任务队列</h4>
+<div id="wj-queue"></div></div><div class="panel"><h4>异常提醒</h4><p class="muted">镜头 2-2「手机特写」生成失败（T-WD-06），请查看任务详情确认原因后重试。</p><button class="secondary" onclick="toast('已筛选失败任务')">查看失败任务</button></div></div>
+
+</template>
+
+<script src="/static/studio/drama_pages/drama-components.js"></script>
+<script>DramaApp.mount('tasks');</script>
+<script src="/static/studio/drama_pages/drama-nav.js"></script>
+<script src="/static/studio/drama_pages/project-data.js"></script>
+<script src="/static/studio/drama_pages/project-ui.js"></script>
+</body></html>

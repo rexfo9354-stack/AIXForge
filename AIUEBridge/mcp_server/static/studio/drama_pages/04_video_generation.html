@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>视频生成 - AI短剧制作平台</title>
+<link rel="stylesheet" href="/static/studio/drama_pages/drama-shell.css"><link rel="stylesheet" href="/static/studio/drama_pages/project-ui.css"></head><body data-drama-page="video">
+<template id="drama-page-template"><div class="page-intro"><div><div class="eyebrow">AI 内容生产 / 视频生成</div><h1>让静态画面动起来</h1><p>选择起始画面，描述人物动作和镜头运动，生成可用于成片剪辑的视频片段。</p></div><div class="actions"><button class="secondary" onclick="toast('已保存当前页面')">保存</button></div></div>
+<div class="tabs"><button class="active" onclick="setTab(this)">文生视频</button><button class="" onclick="setTab(this)">图生视频</button><button class="" onclick="setTab(this)">视频编辑</button></div>
+
+<div class="split generation-layout">
+ <div class="panel form-panel"><div class="section-head"><div><h3>视频生成设置</h3><p>设置画面内容与运动方式</p></div><span class="pill blue">图生视频</span></div>
+ <label>选择分镜镜头</label>
+            <select id="wj-vid-shot" style="margin-bottom:14px"></select>
+            <label>起始画面</label><div class="upload-box media-upload"><div class="thumb wedding">💒</div><div><b id="wj-vid-frame">seg1_first.png</b>
+            <small id="wj-vid-meta">镜头 1-1 · 全景 · 4 秒</small></div><button class="ghost">更换</button></div>
+ <label>动作与镜头描述</label><textarea class="tall" id="wj-vid-prompt" placeholder="描述人物动作、环境变化和镜头运动……"></textarea>
+ <div class="form-grid"><div><label>视频时长</label><select id="wj-vid-dur"><option value="4">4 秒</option><option value="8" selected>8 秒</option><option value="12">12 秒</option></select></div><div><label>画面比例</label><select id="wj-vid-ratio"><option>16:9</option><option>9:16</option><option>1:1</option></select></div><div><label>镜头运动</label><select id="wj-vid-cam"><option>缓慢推进</option><option>固定镜头</option><option>横向平移</option><option>环绕</option></select></div><div><label>生成质量</label><select><option>高清</option><option>标准</option></select></div></div>
+ <label>生成选项</label><div class="toggle-row"><span>保持人物形象一致</span><input type="checkbox" checked></div><div class="toggle-row"><span>增强运动连贯性</span><input type="checkbox" checked></div>
+ <button class="primary full" onclick="toast('视频生成任务已提交')">▶ 开始生成</button><p class="hint">生成时间取决于模型、时长和队列情况。</p></div>
+ <div class="panel video-preview"><div class="section-head"><div><h3>视频预览</h3><p>预览生成结果</p></div><span class="pill gray">待生成</span></div><div class="video-screen wedding"><div class="play">▶</div><span>视频预览区域</span><small>00:00 / 00:05</small></div><div class="timeline"><div class="timeline-track"><i></i></div><div class="meta"><span>00:00</span><span>00:05</span></div></div><div class="result-actions"><button class="secondary">重新生成</button><button class="primary">保存视频</button></div></div>
+</div>
+<div class="section-head"><div><h3>生成历史</h3><p>最近的视频任务和结果</p></div><button class="ghost">查看全部 →</button></div>
+<div class="grid three" id="wj-vid-history"></div>
+
+</template>
+
+<script src="/static/studio/drama_pages/drama-components.js"></script>
+<script>DramaApp.mount('video');</script>
+<script src="/static/studio/drama_pages/drama-nav.js"></script>
+<script src="/static/studio/drama_pages/project-data.js"></script>
+<script src="/static/studio/drama_pages/project-ui.js"></script>
+</body></html>

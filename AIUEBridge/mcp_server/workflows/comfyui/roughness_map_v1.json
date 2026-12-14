@@ -1,0 +1,52 @@
+{
+  "id": "roughness_map_v1",
+  "name": "Roughness Map",
+  "resource_class": "GPU_HEAVY",
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 42,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "res_multistep",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": ["10", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0]
+    }
+  },
+  "5": {
+    "class_type": "EmptySD3LatentImage",
+    "inputs": {"width": 1024, "height": 1024, "batch_size": 1}
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {"text": "{{prompt}}, roughness map, grayscale, seamless tileable, flat lighting, no color, no text", "clip": ["11", 0]}
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {"text": "{{negative_prompt}}", "clip": ["11", 0]}
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {"samples": ["3", 0], "vae": ["12", 0]}
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {"filename_prefix": "AIUEBridge_Roughness", "images": ["8", 0]}
+  },
+  "10": {
+    "class_type": "UNETLoader",
+    "inputs": {"unet_name": "z_image_turbo_bf16.safetensors", "weight_dtype": "default"}
+  },
+  "11": {
+    "class_type": "CLIPLoader",
+    "inputs": {"clip_name": "qwen_3_4b.safetensors", "type": "lumina2"}
+  },
+  "12": {
+    "class_type": "VAELoader",
+    "inputs": {"vae_name": "ae.sft"}
+  }
+}

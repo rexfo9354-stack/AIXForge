@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "kind": "workflow_experiment",
+  "status": "EXPERIMENT_DRY_RUN_VALIDATED_NOT_REGISTERED",
+  "workflow_id": "img23d_pixal3d_only_experiment",
+  "display_name": "图生3D Pixal3D 结构聚焦对照实验（无贴图 GLB）",
+  "created_at": "2026-11-28T00:00:00+08:00",
+  "locked_version": 1,
+  "locked_version_note": "实验文件本身尚未注册到数据库；locked_version=1 仅表示本实验文件的冻结版本，不代表已登记版本。",
+
+  "scope_disclaimer": {
+    "name_interpretation": "ONLY 指本实验聚焦/移除的实验变量，不指生成器与所有共享组件完全独立。",
+    "retained_shared_components": [
+      "VaeDecodeStructureTrellis2(119) 与 VAELoader(117) 的 trellis_2_shape_vae_bf16.safetensors",
+      "Trellis2ShapeStage(91)、Trellis2UpsampleStage(94)、VaeDecodeShapeTrellis(92) 作为 voxel-to-mesh 适配器",
+      "CLIPVisionLoader(15) + DINO 与 Pixal3DConditioning(400)",
+      "UNETLoader(40) 载入的 pixal3d_int8_convrot.safetensors",
+      "WeldVertices(340)/FillHoles(341)/MeshSmoothNormals(238) 公共后处理修复链"
+    ],
+    "reason": "当前 ComfyUI 只有 Pixal3DConditioning 和几何 voxel 入口，没有 Pixal3D mesh decoder；119 的 voxel 必须经 91/94/92 的 TRELLIS stage/VAE 才能成为 mesh。删除这些节点会导致 Save3DAdvanced 无 mesh 可导出。",
+    "not_claimed": [
+      "不包含任何 TRELLIS stage 或 TRELLIS VAE 节点",
+      "不依赖 trellis_2_shape_vae_bf16.safetensors",
+      "Pixal3D 原生完整贴图 GLB 生成"
+    ]
+  },
+
+  "derived_from": {
+    "workflow_id": "img23d_trellis2_multi_v12_candidate",
+    "workflow_json_sha256": "94edc87f7dde7f90a032686bb2316c0bb12029ef90186bc7515d7795e7e7747d",
+    "schema_json_sha256": "62999ec8269a7a72a11ddc471dd58450759ab7a8cddbefca98a40d5f5484ae6a",
+    "v12_candidate_untouched": true,
+    "production_baseline": {
+      "workflow_id": "img23d_trellis2_multi",
+      "locked_version": 11,
+      "workflow_json_sha256": "475b0933f47e0f2bf3d5ccbde7ce224b66b82ff3802b4e330080a0bfd7cfced7"
+    }
+  },
+
+  "production_safety": {
+    "production_workflow_id": "img23d_trellis2_multi",
+    "production_version_still": 11,
+    "v12_candidate_still_distinct_id": true,
+    "db_pointer_changed": false,
+    "frontend_default_changed": false,
+    "experiment_registered": false,
+    "real_generation_submitted": false,
+    "promotion_requires_explicit_user_approval": true,
+    "startup_auto_registration_warning": "本文件对应 JSON 位于 workflows/comfyui/；若 8080 服务的启动补登逻辑扫描该目录，重启后可能把两个实验 id 作为新模板补登为 v1。当前尚未注册，也未重启服务触发补登。"
+  },
+
+  "hashes": {
+    "algorithm": "sha256(raw file bytes)",
+    "workflow_json_sha256": "98065cfc55a04900c77a2e650bd93f38aa4757d1ad2ccdbf7a596ee7b7666290",
+    "schema_json_sha256": "fddbe2cbf8a7d0ca1d9019b110f8b30e1185d204c239d2d4d36cd444eaf15d11",
+    "validator_sha256": "b7dba51aa30437e297991ca336f8ffeebbd22e55c93250282fbb85a3ff3a18a1",
+    "test_sha256": "6c3ffb106edf3394cba3cef409aa2de4d86d7f0db4478b4dc9e0343f12cfc959"
+  },
+
+  "files": {
+    "repository_workflow": "AIUEBridge/mcp_server/workflows/comfyui/img23d_pixal3d_only_experiment.json",
+    "repository_schema": "AIUEBridge/mcp_server/workflows/comfyui/img23d_pixal3d_only_experiment.schema.json",
+    "lock": "AIUEBridge/mcp_server/workflows/img23d_pixal3d_only_experiment.lock.json",
+    "validator": "AIUEBridge/mcp_server/scripts/validate_img23d_experiments.py",
+    "test": "AIUEBridge/mcp_server/tests/test_img23d_pixal3d_only.py"
+  },
+
+  "graph": {
+    "nodes": 34,
+    "links": 48,
+    "tokens": 11,
+    "output_node": "322",
+    "output_kind": "3d / GLB (no texture maps)",
+    "batch_node": "326",
+    "final_mesh_source": ["282", 0],
+    "generation_chain": "3 KSampler -> 119 VaeDecodeStructureTrellis2 -> 91 Trellis2ShapeStage -> 18 KSampler -> 94 Trellis2UpsampleStage -> 23 KSampler -> 92 VaeDecodeShapeTrellis",
+    "postprocess_chain": "92 -> 202 GetMeshInfo -> 241 RemeshMesh -> 186 DecimateMesh -> 340 WeldVertices -> 341 FillHoles -> 238 MeshSmoothNormals -> 282 MeshToFile3D -> 322 Save3DAdvanced",
+    "removed_texture_chain": "98 Trellis2TextureStage / 12 KSampler / 93 VaeDecodeTextureTrellis / 118 texture VAE / 147 BakeTextureFromVoxel / 196 UnwrapMesh / 224+233 Bake / 210 ApplyTextureToMesh / 260 MeshSmoothNormals / 285 MeshToFile3D"
+  },
+
+  "experiment_changes": {
+    "removed_from_v12": ["118", "12", "93", "98", "147", "164", "196", "207", "208", "210", "224", "226", "233", "235", "246", "252", "260", "261", "262", "285", "288", "323", "324", "325", "328", "329", "331"],
+    "removal_reason": {
+      "98/12/93/118": "TRELLIS2 专属纹理 stage/VAE/采样链，不是 Pixal3D 结构生成所需。",
+      "147/196/210/224/226/233/235/260/285/288": "没有纹理 VAE 输出后整条 UV/贴图烘焙/材质化链无法成立，连同预览节点一起移除。",
+      "331": "Pixal3DMultiViewConditioning 在 v11/v12 为孤立节点；重新接入 91 会触发 trellis2_proj_feats is missing。",
+      "246/252/323/324/325/261/262/328/329": "预 UV mesh preview 与孤立多视图节点，随纹理链移除。"
+    },
+    "removed_from_v12_normalized": ["118", "12", "93", "98", "147", "164", "196", "207", "208", "210", "224", "226", "233", "235", "246", "252", "260", "261", "262", "285", "288", "323", "324", "325", "328", "329", "331"],
+    "rewired_links": [
+      {"node": "282", "input": "mesh", "from": ["252", 0], "to": ["238", 0]},
+      {"node": "322", "input": "model_3d", "from": ["285", 0], "to": ["282", 0]}
+    ],
+    "changed_nodes_from_v12": ["282", "322"],
+    "no_trellis2_texture_branch_dependency": true,
+    "trellis_shape_adapters_retained": ["91", "94", "92", "117", "119"],
+    "repair_chain_kept": {
+      "340": {"class_type": "WeldVertices", "mesh": ["186", 0], "epsilon_rel": 1e-05, "epsilon_abs": 0.0},
+      "341": {"class_type": "FillHoles", "mesh": ["340", 0], "max_perimeter": 0.01, "weld_epsilon_rel": 0.0, "max_vertices": 16, "fill_chains": false},
+      "238": {"class_type": "MeshSmoothNormals", "mesh": ["341", 0], "crease_angle": 180},
+      "note": "两个实验使用完全相同的后处理修复链，避免一方额外人工修模造成对照偏差。"
+    },
+    "output_limitation": "该实验导出无贴图 GLB；不能与 TRELLIS2 实验做贴图质量直接对比，只能比较几何结构。"
+  },
+
+  "parameters": {
+    "required": ["image"],
+    "keys": ["image", "images", "target_resolution", "ss_steps", "ss_cfg", "slat_steps", "sampler_name", "target_face_count", "remesh_resolution", "remove_background", "seed", "filename_prefix"],
+    "output_prefix": "3d/experiments/pixal3d",
+    "no_fake_parameters": true,
+    "mapping_mechanism": "schema 属性名直接对应 workflow 中的 {{token}}；images 走 x-comfyui.multi_image 的 BatchImagesNode(326) 展开。",
+    "excluded_parameters": ["texture_size", "texture_steps"],
+    "excluded_reason": "对应节点 288/12 已移除；保留会造成 MAPPING_INVALID 假参数。",
+    "shared_with_trellis2_experiment": ["image", "images", "target_resolution", "ss_steps", "ss_cfg", "slat_steps", "sampler_name", "target_face_count", "remesh_resolution", "remove_background", "seed"]
+  },
+
+  "dry_run": {
+    "command": "python AIUEBridge/mcp_server/scripts/validate_img23d_experiments.py --object-info-url http://127.0.0.1:8188/object_info",
+    "result": "PASSED",
+    "json_valid": true,
+    "schema_valid": true,
+    "object_info_registered_classes": true,
+    "broken_links": 0,
+    "unresolved_tokens": 0,
+    "prompt_build_ok": true,
+    "mcp_parameter_mapping_ok": true,
+    "submission_performed": false,
+    "database_writes": 0
+  },
+
+  "comparison_plan": {
+    "status": "PLANNED_NOT_EXECUTED",
+    "input_image": "D.png",
+    "paired_workflow_id": "img23d_trellis2_only_experiment",
+    "paired_output_prefix": "3d/experiments/trellis2",
+    "fixed_seed": 42,
+    "target_resolution": 1024,
+    "texture_size": "not applicable: texture branch removed",
+    "target_face_count": 1537900,
+    "remesh_resolution": 1332,
+    "ss_steps": 12,
+    "ss_cfg": 7.5,
+    "slat_steps": 20,
+    "sampler_name": "euler",
+    "texture_steps": "not applicable: texture branch removed",
+    "record_fields": ["workflow_id", "workflow_version", "seed", "input_image", "generation_parameters", "generation_time", "output_glb", "file_size", "vertex_count", "triangle_count", "mesh_count", "primitive_count", "material_count", "texture_count", "execution_status"],
+    "queue_rule": "提交前必须检查 ComfyUI 队列；队列不空不插队、不取消他人任务。",
+    "approval_rule": "未经用户确认不得提交真实生成任务、不得写 DB、不得切换生产。"
+  },
+
+  "verification": {
+    "pass_condition": "validator ok=true，baselines_unchanged=true，34 节点/48 连线，无断链、无未解析 token，prompt 可构建，class_types 全部在 /object_info 注册，生产 v11 与 v12 候选 hash 不变，且 schema 不暴露 texture_size/texture_steps 假参数。",
+    "rollback": "实验未注册、未生成、未改生产；回滚只需删除本 lock、两个实验 JSON/Schema、验证脚本和两个测试文件。生产 v11、v12 候选、DB 指针与前端默认值均无需回滚。"
+  }
+}

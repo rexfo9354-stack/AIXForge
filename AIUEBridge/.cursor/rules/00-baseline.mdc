@@ -1,0 +1,9 @@
+---
+description: AIUEBridge 单工作站项目背景
+alwaysApply: true
+---
+- 项目集成 Ollama、ComfyUI、FastAPI、AIUEBridge 和 Unreal Editor。
+- 部署目标是一台 Windows 工作站，RTX 4070 Ti SUPER 16GB。
+- 不实现 RTX1050 笔记本节点、远程 Worker、分布式调度或多 GPU。
+- 修改前阅读 docs/README.md 和相关设计文档。
+- 现状须经 PHASE 00 审计，不能把设计目标当成已实现事实。

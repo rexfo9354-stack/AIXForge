@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>素材资产库 - AI短剧制作平台</title>
+<link rel="stylesheet" href="/static/studio/drama_pages/drama-shell.css"><link rel="stylesheet" href="/static/studio/drama_pages/project-ui.css"></head><body data-drama-page="assets">
+<template id="drama-page-template"><div class="page-intro"><div><div class="eyebrow">资产管理 / 素材资产库</div><h1>所有创作素材，集中管理</h1><p>按项目、类型和标签组织素材，支持搜索、预览、复用和上传。</p></div><div class="actions"><button class="secondary" onclick="toast('已保存当前页面')">保存</button></div></div>
+<div class="tabs"><button class="active" onclick="setTab(this)">全部素材</button><button class="" onclick="setTab(this)">图片</button><button class="" onclick="setTab(this)">视频</button><button class="" onclick="setTab(this)">音频</button><button class="" onclick="setTab(this)">模型素材</button></div>
+
+<div class="asset-summary grid four" id="wj-asset-stats"></div>
+        <div class="toolbar"><div class="filters"><button class="filter active">全部</button><button class="filter">人物</button><button class="filter">场景</button><button class="filter">道具</button><button class="filter">镜头</button></div><div class="actions"><input class="search" placeholder="搜索素材名称或标签…"><button class="secondary">筛选⌄</button><button class="primary" onclick="toast('上传素材入口已打开')">⇧ 上传素材</button></div></div>
+<div class="asset-browser"><aside class="folder-panel"><h3>素材文件夹</h3><div class="folder active">▾ 我的项目素材</div><div class="folder indent active">📁 外婆，今天我结婚了</div><div class="folder indent">📁 都市追光之路</div><div class="folder">📁 人物资产</div><div class="folder">📁 场景资产</div><div class="folder">📁 通用素材</div><div class="folder">📁 临时文件</div><div class="storage"><b>存储空间</b><div class="progress"><i style="width:42%"></i></div><small>4.2 GB / 10 GB</small></div></aside>
+ <div class="asset-content"><div class="grid four" id="wj-assets"></div></div></div>
+
+</template>
+
+<script src="/static/studio/drama_pages/drama-components.js"></script>
+<script>DramaApp.mount('assets');</script>
+<script src="/static/studio/drama_pages/drama-nav.js"></script>
+<script src="/static/studio/drama_pages/project-data.js"></script>
+<script src="/static/studio/drama_pages/project-ui.js"></script>
+</body></html>

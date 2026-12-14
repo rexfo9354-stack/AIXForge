@@ -1,0 +1,239 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        50
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 1,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1000
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            1001
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "bride.png"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        170
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 2,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1002
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            1003
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "groom.png"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        290
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 3,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1004
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            1005
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "wedding_scene.png"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "KlingOmniProImageToVideoNode",
+      "pos": [
+        450,
+        50
+      ],
+      "size": [
+        400,
+        300
+      ],
+      "flags": 0,
+      "order": 4,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            2000
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "video_id",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "duration",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "kling-v3-omni",
+        "A cinematic wedding banquet scene. The groom in a dark navy blue suit with wine red tie and red rose boutonniere sits at the main table. The bride in a red Chinese wedding dress with golden floral crown stands slightly behind him. Next to them is an empty golden banquet chair with a white rose bouquet draped over the backrest and a phone stand in front. The main table has a red tablecloth. Warm chandelier lighting hangs from above. Blurred guests in the background. The camera starts at medium shot showing both bride and groom, then slowly pushes in toward the empty chair, ending focused on the white roses. Bride has eyes slightly downcast. Groom's smile is subtle, lips closed. Elegant, emotional, respectful atmosphere. Cinematic lighting, shallow depth of field. No text or letters on any surface.",
+        "16:9",
+        10,
+        [
+          "bride.png",
+          "groom.png",
+          "wedding_scene.png"
+        ],
+        "1080p",
+        "disabled",
+        false,
+        411260
+      ]
+    },
+    {
+      "id": 5,
+      "type": "SaveVideo",
+      "pos": [
+        900,
+        50
+      ],
+      "size": [
+        315,
+        270
+      ],
+      "flags": 0,
+      "order": 5,
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "FILENAME",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "Scene1_EmptySeat",
+        "video/h264-mp4",
+        "none",
+        1,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "type": "PreviewAny",
+      "pos": [
+        1250,
+        50
+      ],
+      "size": [
+        315,
+        314
+      ],
+      "flags": 0,
+      "order": 6,
+      "mode": 0,
+      "outputs": [],
+      "properties": {},
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      2000,
+      4,
+      0,
+      5,
+      0,
+      "VIDEO"
+    ],
+    [
+      2001,
+      4,
+      0,
+      6,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}

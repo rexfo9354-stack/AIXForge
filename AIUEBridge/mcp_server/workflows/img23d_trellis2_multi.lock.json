@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "kind": "workflow_freeze_baseline",
+  "status": "FROZEN",
+  "workflow_id": "img23d_trellis2_multi",
+  "display_name": "图生3D Trellis2 多视图（卫星）",
+  "locked_version": 11,
+  "locked_at": "2026-11-27T11:06:15+08:00",
+  "purpose": "固化当前已跑通的图生3D工作流。此文件是版本基线的单一可信源；改工作流前先对照本文件，变更后必须重新校验并递增 locked_version。",
+
+  "mode_binding": {
+    "mode": "img23d",
+    "label": "图生3D模型",
+    "asset_type": "MODEL",
+    "defined_in": "api/v1/generate.py :: GENERATION_MODES['img23d']",
+    "override_risk": "POST /api/v1/generate 允许客户端传 workflow_id 覆盖模式默认模板，因此本基线不是运行时强约束；如需强制，需在 generate.py 增加版本/校验和断言。"
+  },
+
+  "hashes": {
+    "algorithm": "sha256(raw file bytes)",
+    "workflow_json_sha256": "475b0933f47e0f2bf3d5ccbde7ce224b66b82ff3802b4e330080a0bfd7cfced7",
+    "schema_json_sha256": "62999ec8269a7a72a11ddc471dd58450759ab7a8cddbefca98a40d5f5484ae6a",
+    "db_checksum": "475b0933f47e0f2bf3d5ccbde7ce224b66b82ff3802b4e330080a0bfd7cfced7",
+    "db_schema_hash": "62999ec8269a7a72a11ddc471dd58450759ab7a8cddbefca98a40d5f5484ae6a"
+  },
+
+  "files": {
+    "repository_workflow": "AIUEBridge/mcp_server/workflows/comfyui/img23d_trellis2_multi.json",
+    "repository_schema": "AIUEBridge/mcp_server/workflows/comfyui/img23d_trellis2_multi.schema.json",
+    "runtime_workflow": "Saved/AIUEBridgeData/workflows/comfyui/img23d_trellis2_multi/v11/workflow.json",
+    "runtime_schema": "Saved/AIUEBridgeData/workflows/comfyui/img23d_trellis2_multi/v11/schema.json"
+  },
+
+  "consistency": {
+    "repository_equals_runtime": true,
+    "db_checksum_equals_file_sha256": true,
+    "db_schema_hash_equals_schema_sha256": true,
+    "validate_endpoint_valid": true,
+    "validate_checked_at": "2026-11-27T03:06:02.943504+00:00",
+    "enabled": true,
+    "is_default": false,
+    "resource_class": "GPU_HEAVY",
+    "output_node": "322",
+    "output_kind": "3d / GLB"
+  },
+
+  "dependencies": {
+    "models": [
+      "pixal3d_int8_convrot.safetensors",
+      "trellis_2_shape_vae_bf16.safetensors",
+      "trellis_2_texture_vae_bf16.safetensors",
+      "dino_v3_L_naf_fp32.safetensors",
+      "birefnet.safetensors"
+    ],
+    "custom_nodes": ["trellis2_multi_image.py", "comfy_switch_node"],
+    "comfyui_version_baseline": "0.42.0"
+  },
+
+  "parameters": {
+    "required": ["image"],
+    "keys": ["image", "texture_size", "target_resolution", "ss_steps", "ss_cfg", "slat_steps", "sampler_name", "texture_steps", "target_face_count", "remesh_resolution", "remove_background", "seed", "filename_prefix"],
+    "no_prompt": "此模板 schema 不含 prompt；前端 buildParameters 不得把创作框文本塞进 parameters。"
+  },
+
+  "key_fixes_frozen": [
+    "由 ComfyUI 内置『图生3D模型-卫星』转换为通用 API 模板：birefnet 抠图 -> 拆三视角 -> Trellis2 生成 3D。",
+    "autogrow 输入键用扁平 images.image0；COMFY_MATCHTYPE_V3 显式补 on_false/on_true link；带连线 widget 仍占一个 widgets_values 位。",
+    "v5 关键修复：节点 241 的 COMFY_DYNAMICCOMBO_V3 在 API 格式必须用扁平键 sign_mode + sign_mode.fill + sign_mode.qef，不能用嵌套 [primary,{sub}]，否则 RemeshMesh.execute() missing sign_mode。",
+    "v10 关键修复：Pixal3D 单图采样已改用 Pixal3DConditioning（节点 400）；Trellis2ShapeStage（节点 91）的 positive/negative 必须从 Pixal3DMultiViewConditioning（节点 331）改接节点 400，否则报 trellis2_proj_feats is missing。",
+    "v11 参数化：结构采样/引导、主形状采样步数、采样器、纹理采样步数、网格面数上限、重网格分辨率改为 schema 字段；节点 23 二次形状采样仍固定 12 步以保持原耗时。",
+    "产物提取需识别 history 中 3d 键下的 GLB（节点 322），不能只读 images；ASSET_MAX_BYTES 默认提升到 512MB。"
+  ],
+
+  "verification": {
+    "command_files": "sha256sum AIUEBridge/mcp_server/workflows/comfyui/img23d_trellis2_multi.json AIUEBridge/mcp_server/workflows/comfyui/img23d_trellis2_multi.schema.json",
+    "command_db": "curl -sS http://127.0.0.1:8080/api/v1/workflows/img23d_trellis2_multi",
+    "command_validate": "curl -sS -X POST http://127.0.0.1:8080/api/v1/workflows/img23d_trellis2_multi/validate",
+    "pass_condition": "两个 sha256 分别等于 hashes.workflow_json_sha256 / hashes.schema_json_sha256，且 DB 的 version=11、checksum 与 hashes.db_checksum 相同、valid=true。"
+  },
+
+  "operational_notes": [
+    "启动补登逻辑（api/v1/services.py::_register_builtin_workflows）只补缺失模板，不覆盖已有版本，因此重启不会把 DB 的 v11 覆盖掉。",
+    "但若 DB 被清空或换机重建，启动会按仓库模板重新注册为 v1（内容相同、版本号丢失）；此时需按本基线把版本对齐到 11。",
+    "本文件刻意放在 workflows/ 而非 workflows/comfyui/：后者所有 *.json 都会被启动逻辑当作新工作流模板注册。",
+    "旧单视图模板 img23d_trellis2 当前仍 enabled，未被本基线停用；如需唯一入口可另行禁用。"
+  ]
+}

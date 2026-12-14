@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图片生成 - AI短剧制作平台</title>
+<link rel="stylesheet" href="/static/studio/drama_pages/drama-shell.css"><link rel="stylesheet" href="/static/studio/drama_pages/project-ui.css"></head><body data-drama-page="image">
+<template id="drama-page-template"><div class="page-intro"><div><div class="eyebrow">AI 内容生产 / 图片生成</div><h1>把文字描述变成画面</h1><p>输入画面描述，选择风格和比例，生成可用于分镜或后续视频制作的图片素材。</p></div><div class="actions"><button class="secondary" onclick="toast('已保存当前页面')">保存</button></div></div>
+<div class="tabs"><button class="active" onclick="setTab(this)">文生图</button><button class="" onclick="setTab(this)">图生图</button><button class="" onclick="setTab(this)">风格参考</button></div>
+
+<div class="split generation-layout">
+ <div class="panel form-panel"><div class="section-head"><div><h3>生成设置</h3><p>描述你希望生成的画面</p></div><span class="pill blue">文生图</span></div>
+ <label>从分镜导入</label>
+            <select id="wj-img-shot" style="margin-bottom:14px"></select>
+            <label>画面描述</label><textarea class="tall" id="wj-img-prompt" placeholder="例如：中式婚礼大厅，红金色装饰，新娘缓步走向舞台，电影级灯光，写实摄影风格……">中式婚礼大厅全景，红金色装饰，鲜花拱门与红毯，宾客落座，温暖灯光，电影级构图，真实摄影质感。</textarea>
+ <small class="muted" id="wj-img-hint" style="display:block;margin-top:8px;font-size:11.5px;line-height:1.7"></small>
+<small class="muted" id="wj-img-refs" style="display:block;margin-top:4px;font-size:11.5px"></small>
+            <div class="suggestions"><span>推荐词：</span><button>电影感</button><button>暖色调</button><button>真实摄影</button><button>广角构图</button></div>
+ <div class="form-grid"><div><label>图片比例</label><select><option>16:9 横屏</option><option>9:16 竖屏</option><option>1:1 方形</option><option>4:3</option></select></div><div><label>生成数量</label><select><option>4 张</option><option>1 张</option><option>2 张</option><option>8 张</option></select></div><div><label>视觉风格</label><select><option>电影写实</option><option>国风插画</option><option>动漫风格</option><option>纪实摄影</option></select></div><div><label>清晰度</label><select><option>高清</option><option>标准</option></select></div></div>
+ <label>参考图片</label><div class="upload-box">＋ 上传参考图 <small>支持 JPG、PNG，最多 5 张</small></div>
+ <button class="primary full" onclick="toast('图片生成任务已提交')">✦ 立即生成</button><p class="hint">生成结果会自动保存到素材资产库。</p></div>
+ <div class="panel preview-panel"><div class="section-head"><div><h3>生成预览</h3><p>最近一次生成结果</p></div><button class="ghost">查看历史</button></div><div class="preview-art wedding">💒<span>生成结果预览区</span></div><div class="grid three mini-thumbs"><div class="thumb wedding">🌹</div><div class="thumb city">✨</div><div class="thumb warm">💐</div></div><div class="result-actions"><button class="secondary">重新生成</button><button class="secondary">加入素材库</button><button class="primary">设为分镜图</button></div></div>
+</div>
+<div class="section-head"><div><h3>生成历史</h3><p>最近生成的图片</p></div><button class="ghost">全部历史 →</button></div>
+<div class="grid four" id="wj-img-history"></div>
+
+</template>
+
+<script src="/static/studio/drama_pages/drama-components.js"></script>
+<script>DramaApp.mount('image');</script>
+<script src="/static/studio/drama_pages/drama-nav.js"></script>
+<script src="/static/studio/drama_pages/project-data.js"></script>
+<script src="/static/studio/drama_pages/project-ui.js"></script>
+</body></html>

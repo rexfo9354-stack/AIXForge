@@ -1,0 +1,84 @@
+{
+  "type": "object",
+  "required": ["images", "prompt"],
+  "additionalProperties": false,
+  "properties": {
+    "images": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1,
+      "description": "ComfyUI input 目录中的参考图文件名；按创作框 Picture 编号排序，数量不设上限，按实际上传张数接入"
+    },
+    "prompt": {
+      "type": "string",
+      "description": "编辑指令：写明替换成什么背景、保留什么主体。例：Replace the background with ..., keep the person exactly unchanged"
+    },
+    "negative_prompt": {
+      "type": "string",
+      "default": ""
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295,
+      "default": 42
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 4
+    },
+    "cfg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "default": 1.0
+    }
+  },
+  "examples": [
+    {
+      "images": ["example.png", "style_ref.png", "pose_ref.png"],
+      "prompt": "Replace the background with a misty ancient Chinese street in spring, keep the person, hairstyle and clothing exactly unchanged, preserve the original lighting and clean edges",
+      "negative_prompt": "blurry, low quality, watermark, distorted face, extra limbs",
+      "seed": 42,
+      "steps": 4,
+      "cfg": 1.0
+    }
+  ],
+  "x-comfyui": {
+    "mapping": {
+      "prompt": {"node": "9", "input": "prompt"},
+      "negative_prompt": {"node": "10", "input": "prompt"},
+      "seed": {"node": "12", "input": "seed"},
+      "steps": {"node": "12", "input": "steps"},
+      "cfg": {"node": "12", "input": "cfg"}
+    },
+    "outputs": {"node": "14"},
+    "limits": {"formats": ["PNG"]},
+    "dependencies": {
+      "models": [
+        "qwen_image_edit_2511_fp8mixed.safetensors",
+        "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+        "qwen_image_vae.safetensors",
+        "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
+      ],
+      "custom_nodes": []
+    },
+    "multi_image": {
+      "param": "images",
+      "mode": "batch_chain",
+      "first_node": "1",
+      "load_node": {"class_type": "LoadImage", "input": "image"},
+      "batch_node": {
+        "class_type": "ImageBatch",
+        "input1": "image1",
+        "input2": "image2"
+      },
+      "targets": [
+        {"node": "9", "input": "image1"},
+        {"node": "10", "input": "image1"}
+      ]
+    }
+  }
+}

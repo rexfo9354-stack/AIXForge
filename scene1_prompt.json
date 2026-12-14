@@ -1,0 +1,34 @@
+{
+  "1": {
+    "class_type": "KlingOmniProImageToVideoNode",
+    "inputs": {
+      "model_name": "kling-v3-omni",
+      "prompt": "A cinematic wedding banquet scene. The groom in a dark navy blue suit with wine red tie and red rose boutonniere sits at the main table. The bride in a red Chinese wedding dress with golden floral crown stands slightly behind him. Next to them is an empty golden banquet chair with a white rose bouquet draped over the backrest and a phone stand in front. The main table has a red tablecloth. Warm chandelier lighting hangs from above. Blurred guests in the background. The camera starts at medium shot showing both bride and groom, then slowly pushes in toward the empty chair, ending focused on the white roses. Bride has eyes slightly downcast. Groom's smile is subtle, lips closed. Elegant, emotional, respectful atmosphere. Cinematic lighting, shallow depth of field. No text or letters on any surface.",
+      "aspect_ratio": "16:9",
+      "duration": 10,
+      "reference_images": [
+        "bride.png",
+        "groom.png",
+        "wedding_scene.png"
+      ],
+      "resolution": "1080p",
+      "storyboards": "disabled",
+      "generate_audio": false,
+      "seed": 581210
+    }
+  },
+  "2": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "Scene1_EmptySeat",
+      "format": "video/h264-mp4",
+      "pix_fmt": "none",
+      "crf": 1,
+      "save_metadata": false,
+      "video": [
+        "1",
+        0
+      ]
+    }
+  }
+}

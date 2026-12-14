@@ -1,0 +1,18 @@
+schema_version = "1.0.0"
+id = "live_addon"
+version = "1.0.0"
+name = "AIUEBridge Live Bridge"
+tagline = "把当前 Blender 会话暴露给 AIUEBridge / MCP 的本地实时桥"
+maintainer = "AIUEBridge"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+description = """
+在 127.0.0.1 上开启一个行分隔 JSON 的实时桥，让 AIUEBridge 的 MCP 工具可以在
+用户已经打开的 Blender 会话里查询场景、创建对象、调材质、打灯、渲染预览和导出。
+所有 bpy 操作都通过主线程队列执行，socket 线程只做收发。
+"""
+
+[permissions]
+network = "监听 127.0.0.1 的本地 TCP 端口，仅接受本机回环连接"
+files = "读取待导入模型；渲染/导出/保存 .blend 只写入用户配置的输出目录"

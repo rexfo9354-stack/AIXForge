@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>音频生成 - AI短剧制作平台</title>
+<link rel="stylesheet" href="/static/studio/drama_pages/drama-shell.css"><link rel="stylesheet" href="/static/studio/drama_pages/project-ui.css"></head><body data-drama-page="audio">
+<template id="drama-page-template"><div class="page-intro"><div><div class="eyebrow">AI 内容生产 / 音频生成</div><h1>为故事补上声音</h1><p>统一管理人物声音、旁白、背景音乐与环境音效，让画面和声音共同完成叙事。</p></div><div class="actions"><button class="secondary" onclick="toast('已保存当前页面')">保存</button></div></div>
+<div class="tabs"><button class="active" onclick="setTab(this)">配音生成</button><button class="" onclick="setTab(this)">背景音乐</button><button class="" onclick="setTab(this)">音效素材</button></div>
+
+<div class="split generation-layout">
+ <div class="panel form-panel"><div class="section-head"><div><h3>配音生成</h3><p>输入文本并选择说话角色</p></div><span class="pill blue">文本转语音</span></div>
+ <label>配音文本</label><textarea class="tall" id="wj-voice-text" placeholder="输入需要生成语音的台词或旁白……">外婆，今天我结婚了。你看见了吗？我穿上了你最喜欢的那件秀禾服。</textarea>
+ <label>选择角色声音</label><div class="voice-grid" id="wj-voices"></div>
+            <div class="form-grid"><div><label>语速</label><select><option>标准</option><option>稍慢</option><option>稍快</option></select></div><div><label>情绪</label><select><option>温情</option><option>平静</option><option>喜悦</option><option>悲伤</option></select></div></div>
+ <label>高级选项</label><div class="toggle-row"><span>自动添加停顿</span><input type="checkbox" checked></div><div class="toggle-row"><span>情绪自然化</span><input type="checkbox" checked></div>
+ <button class="primary full" onclick="toast('音频生成任务已提交')">♫ 生成配音</button></div>
+ <div class="panel audio-preview"><div class="section-head"><div><h3>音频试听</h3><p>生成结果预览</p></div><span class="pill green">示例播放器</span></div><div class="audio-disc">♫</div><h3 class="center">妮妮「外婆，今天我结婚了。」</h3><p class="center muted">第一段 · 8–12s · 对白 100%</p><div class="wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="player-controls"><button>▶</button><span>00:00</span><div class="timeline-track"><i></i></div><span>00:12</span></div><button class="secondary full">下载音频</button></div>
+</div>
+<div class="section-head"><div><h3>我的音频</h3><p>项目内已生成的声音素材</p></div><button class="ghost">全部音频 →</button></div>
+<div class="panel table-panel" id="wj-audio-body"></div>
+          <div id="wj-bgm-arc" style="margin-top:18px"></div>
+        
+</template>
+
+<script src="/static/studio/drama_pages/drama-components.js"></script>
+<script>DramaApp.mount('audio');</script>
+<script src="/static/studio/drama_pages/drama-nav.js"></script>
+<script src="/static/studio/drama_pages/project-data.js"></script>
+<script src="/static/studio/drama_pages/project-ui.js"></script>
+</body></html>

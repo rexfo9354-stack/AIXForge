@@ -1,0 +1,33 @@
+{
+  "1": {
+    "class_type": "KlingOmniProImageToVideoNode",
+    "inputs": {
+      "model_name": "kling-v3-omni",
+      "prompt": "Low angle close-up shot of an empty golden banquet chair with a white rose bouquet draped over the backrest. A smartphone sits in a simple phone stand in front of the chair. The phone vibrates slightly. White rose petals tremble gently from the vibration. At the very edge of the frame, a small portion of the bride's red wedding dress hem is visible. The camera slightly shifts, then settles on the white roses and vibrating phone. Warm soft lighting. Quiet, suspenseful, anticipatory atmosphere. No face visible except edge of red dress. No text on phone screen. Cinematic composition.",
+      "aspect_ratio": "16:9",
+      "duration": 10,
+      "reference_images": [
+        "wedding_scene.png",
+        "bride.png"
+      ],
+      "resolution": "1080p",
+      "storyboards": "disabled",
+      "generate_audio": false,
+      "seed": 349990
+    }
+  },
+  "2": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "Scene3_Waiting",
+      "format": "video/h264-mp4",
+      "pix_fmt": "none",
+      "crf": 1,
+      "save_metadata": false,
+      "video": [
+        "1",
+        0
+      ]
+    }
+  }
+}

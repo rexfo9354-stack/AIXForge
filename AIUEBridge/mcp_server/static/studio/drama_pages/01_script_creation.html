@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>剧本创作 - AI短剧制作平台</title>
+<link rel="stylesheet" href="/static/studio/drama_pages/drama-shell.css"><link rel="stylesheet" href="/static/studio/drama_pages/project-ui.css"></head><body data-drama-page="script">
+<template id="drama-page-template"><div class="page-intro"><div><div class="eyebrow">内容创作 / 剧本创作</div><h1>创作你的下一部短剧</h1><p>用自然语言描述故事，也可以导入已有剧本，让 AI 帮你整理成可制作的剧集结构。</p></div><div class="actions"><button class="secondary" onclick="toast('已保存当前页面')">保存</button></div></div>
+<div class="tabs"><button class="active" onclick="setTab(this)">我的剧本</button><button class="" onclick="setTab(this)">新建剧本</button><button class="" onclick="setTab(this)">AI 创作</button></div>
+
+<div class="hero">
+  <div><span class="pill blue">AI 辅助创作</span><h2>把一个故事，变成一部短剧</h2><p>从灵感、人物关系到分集大纲，在一个工作区完成剧本准备。</p><div class="actions"><button class="primary" onclick="toast('已打开新建剧本流程')">＋ 新建剧本</button><button class="secondary" onclick="toast('请选择本地剧本文件')">⇧ 导入剧本</button><button class="secondary" onclick="toast('AI 创作助手已准备就绪')">✦ AI 生成剧本</button></div></div>
+  <div class="hero-art">🎬<small>STORY STUDIO</small></div>
+</div>
+<div class="section-head"><div><h3>我的剧本</h3><p>继续编辑最近的创作</p></div><button class="ghost">查看全部 →</button></div>
+<div class="grid three" id="wj-scripts"></div>
+<div class="section-head"><div><h3>快速开始</h3><p>选择适合你的创作方式</p></div></div>
+<div class="grid three">
+  <article class="panel"><div class="feature-icon">✎</div><h4>从空白开始</h4><p>自己输入故事梗概，逐步完善人物、冲突和分集内容。</p><button class="secondary full" onclick="toast('已创建空白剧本')">创建空白剧本</button></article>
+  <article class="panel"><div class="feature-icon">⇧</div><h4>导入已有剧本</h4><p>上传文档，提取场景、人物、对白和章节结构。</p><button class="secondary full" onclick="toast('文件导入入口已打开')">选择文件</button></article>
+  <article class="panel"><div class="feature-icon">✦</div><h4>AI 灵感创作</h4><p>输入题材、主题和情绪方向，生成故事大纲供你修改。</p><button class="primary full" onclick="toast('AI 创作助手已打开')">开始 AI 创作</button></article>
+</div>
+<div class="section-head"><div><h3>AI 制作 · ComfyUI</h3><p>从剧本分镜、角色与场景直接生成概念图 / 片段预览 / 图生视频，结果自动登记资产库</p></div><span class="pill gray" id="cg-status">检测中…</span></div>
+<div class="panel" id="cg-wrap">
+  <div class="tabs" id="cg-tabs" style="margin:0 0 16px">
+    <button class="active" data-tab="concept">✦ 概念图（分镜 / 角色 / 场景）</button>
+    <button data-tab="preview">▶ 片段预览 8s</button>
+    <button data-tab="i2v">🎞 图生视频</button>
+  </div>
+  <div class="split" style="grid-template-columns:minmax(0,1fr) 300px">
+    <div class="main-col"><div class="form-panel" id="cg-panel"></div></div>
+    <div class="inspector">
+      <h4 style="margin:0 0 8px;font-size:13px">任务进度</h4>
+      <div id="cg-tasks"></div>
+    </div>
+  </div>
+  <div class="section-head" style="margin:20px 0 10px"><div><h3 style="font-size:14px">生成结果</h3><p>点击缩略图查看大图，产物已入库可在素材资产库调用</p></div></div>
+  <div class="grid four" id="cg-results"></div>
+</div>
+
+</template>
+
+<script src="/static/studio/drama_pages/drama-components.js"></script>
+<script>DramaApp.mount('script');</script>
+<script src="/static/studio/drama_pages/drama-nav.js"></script>
+<script src="/static/studio/drama_pages/project-data.js"></script>
+<script src="/static/studio/drama_pages/project-ui.js"></script>
+<script src="/static/studio/drama_pages/comfyui-gen.js?v=20261127a"></script>
+</body></html>

@@ -1,0 +1,52 @@
+{
+  "id": "stable_audio3",
+  "name": "Stable Audio 3 Small-Music",
+  "resource_class": "GPU_HEAVY",
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["25", 0],
+      "seed": 42,
+      "steps": 50,
+      "cfg": 7.0,
+      "sampler_name": "lcm",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["11", 0]
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {"clip": ["26", 0], "text": ""}
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {"clip": ["26", 0], "text": ""}
+  },
+  "11": {
+    "class_type": "EmptyLatentAudio",
+    "inputs": {"seconds": 30, "batch_size": 1}
+  },
+  "12": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": {"samples": ["3", 0], "vae": ["25", 2]}
+  },
+  "19": {
+    "class_type": "SaveAudio",
+    "inputs": {"audio": ["12", 0], "filename_prefix": "audio/StableAudio3"}
+  },
+  "25": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {"ckpt_name": "stable_audio_3_small_music.safetensors"}
+  },
+  "26": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "t5gemma_b_b_ul2.safetensors",
+      "type": "stable_audio",
+      "device": "default"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "1": {
+    "class_type": "KlingOmniProImageToVideoNode",
+    "inputs": {
+      "model_name": "kling-v3-omni",
+      "prompt": "Close-up side profile of the Chinese bride in red wedding dress with golden floral crown. She holds a smartphone pressed to her ear. The screen's soft light illuminates half her face. Her eyes widen slightly with shock, then tears begin to silently slide down her cheek. She presses her hand to her mouth to suppress sobs. From the right side of frame, the groom in dark navy suit leans in slightly, reaching to gently grip the empty golden chair backrest. Warm soft glowing lighting. The camera slowly pushes in. Emotional breakdown, restrained crying, no wailing. No grandmother figure appears. No text on phone screen. Cinematic.",
+      "aspect_ratio": "16:9",
+      "duration": 10,
+      "reference_images": [
+        "bride.png",
+        "groom.png",
+        "wedding_scene.png"
+      ],
+      "resolution": "1080p",
+      "storyboards": "disabled",
+      "generate_audio": false,
+      "seed": 502886
+    }
+  },
+  "2": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "Scene4_Message",
+      "format": "video/h264-mp4",
+      "pix_fmt": "none",
+      "crf": 1,
+      "save_metadata": false,
+      "video": [
+        "1",
+        0
+      ]
+    }
+  }
+}

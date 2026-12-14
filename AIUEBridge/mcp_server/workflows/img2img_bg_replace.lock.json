@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "purpose": "换背景 / 指令式图像编辑（Qwen-Image-Edit 2511）工作流冻结基线与复核说明",
+  "locked_at": "2026-11-25T20:10:23+08:00",
+  "workflow_id": "img2img_bg_replace",
+  "locked_version": 1,
+  "template_files": {
+    "workflow": "workflows/comfyui/img2img_bg_replace.json",
+    "schema": "workflows/comfyui/img2img_bg_replace.schema.json"
+  },
+  "hashes": {
+    "workflow_json_sha256": "c90a0b7c469b3c867f45dfae210c896b3cd38824ad69c24c8f3358ab79c8cd1f",
+    "schema_json_sha256": "8dae0f7f55ed846b418ffbd2942b3081accaa4db61986573b0b30b08e1b09817",
+    "db_checksum": "c90a0b7c469b3c867f45dfae210c896b3cd38824ad69c24c8f3358ab79c8cd1f",
+    "db_schema_hash": "8dae0f7f55ed846b418ffbd2942b3081accaa4db61986573b0b30b08e1b09817"
+  },
+  "backend_binding": {
+    "module": "api/v1/generate.py",
+    "mode": "img2img_bg_replace",
+    "label": "换背景",
+    "asset_type": "IMAGE",
+    "resource_class": "GPU_HEAVY",
+    "note": "产物按 IMAGE 登记，不再误归 TEXTURE；studio.js TYPE_LABEL 已补 IMAGE=图片"
+  },
+  "frontend_binding": {
+    "generate_tab": "index.html #generate-modes [data-gmode=img2img_bg_replace]",
+    "composer_mode": "bgedit",
+    "composer_model": "qwenImageEdit",
+    "reference_image": "复用 POST /api/v1/comfyui/input-images；表单由 schema.properties.image 自动生成",
+    "versions": {
+      "generation-ui.js": "20261125n",
+      "composer-ui.js": "20261125e",
+      "studio.js": "industrial12"
+    }
+  },
+  "comfyui_chain": {
+    "format": "ComfyUI API prompt（节点 id -> {class_type, inputs}）",
+    "nodes": "1 LoadImage -> 2 FluxKontextImageScale -> 3 UNETLoader -> 4 CLIPLoader -> 5 VAELoader -> 6 ModelSamplingAuraFlow(3.1) -> 7 CFGNorm(1) -> 8 LoraLoaderModelOnly -> 9/10 TextEncodeQwenImageEditPlus(positive/negative, 均接 image1+vae) -> 11 VAEEncode -> 12 KSampler -> 13 VAEDecode -> 14 SaveImage",
+    "sampler": {"steps": 4, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0},
+    "why": "参照 ComfyUI 官方模板 image_qwen_image_edit_2511.json 的 subgraph 接线，去掉多参考图与 ComfySwitch 分支，保留 Lightning 4 步 LoRA 分支；Comfy 官方权重无需 FluxKontextMultiReferenceLatentMethod"
+  },
+  "parameters": {
+    "required": ["image", "prompt"],
+    "mapping": {
+      "image": "1.image",
+      "prompt": "9.prompt",
+      "negative_prompt": "10.prompt",
+      "seed": "12.seed",
+      "steps": "12.steps",
+      "cfg": "12.cfg"
+    },
+    "prompt_style": "编辑指令句：写明替换成什么背景 + 保留什么主体。不是文生图那种纯画面描述，也不要写『生成一张…』",
+    "prompt_example": "Replace the background with a misty ancient Chinese street in spring, keep the person and clothing exactly unchanged, preserve the original lighting and clean edges"
+  },
+  "dependencies": {
+    "models": [
+      "qwen_image_edit_2511_fp8mixed.safetensors",
+      "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "qwen_image_vae.safetensors",
+      "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
+    ],
+    "custom_nodes": [],
+    "comfyui_version": "0.42.0"
+  },
+  "verification": {
+    "direct_comfyui_probe": "prompt_id 33a9d749-2213-44ab-9e6d-9817bd838dfe，success，752x1392 PNG，约 88.8s",
+    "e2e_tasks": ["T-0B1E5C781B", "T-E45BDD1292", "T-8B08A0D6A2"],
+    "e2e_assets": ["A-89B4EE18D9", "A-7F6DD94A3C", "A-DDD74052ED"],
+    "visual_check": "黑底人像原图 1.jpg -> 纯白背景，面部/手势/黑球/耳环/毛衣完整保留",
+    "dedup_check": "修复后一次任务只新增 1 个 IMAGE 资产，TEXTURE 数量不变"
+  },
+  "known_constraints": [
+    "输出尺寸由原图经 FluxKontextImageScale 决定，模板不暴露 width/height",
+    "4 步 Lightning LoRA 要求 cfg=1.0；若改走 20-40 步标准采样，需去掉节点 8 并调整 KSampler 的 steps/cfg",
+    "启动补登 _register_builtin_workflows() 在 services.py 中只有定义、没有调用点；本工作流是经 POST /api/v1/workflows 显式注册进 DB 的。换机或清库后需重新注册",
+    "/api/restart 在当前环境未能拉起新进程（bat 残留、无新进程日志）；服务改由受管后台进程 python web_app.py --host 127.0.0.1 --port 8080 运行",
+    "修复前产生的 3 条重复 TEXTURE 资产未清理：A-09481BB6AE（探针）、A-2B64C41580、A-46DA1E533A"
+  ],
+  "recheck_commands": [
+    "curl -sS http://127.0.0.1:8080/api/v1/generate/modes",
+    "curl -sS http://127.0.0.1:8080/api/v1/workflows/img2img_bg_replace",
+    "curl -sS -X POST http://127.0.0.1:8080/api/v1/workflows/img2img_bg_replace/validate",
+    "sha256sum workflows/comfyui/img2img_bg_replace.json workflows/comfyui/img2img_bg_replace.schema.json"
+  ]
+}

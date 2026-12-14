@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "required": ["prompt", "first_image", "last_image"],
+  "additionalProperties": false,
+  "properties": {
+    "prompt": {"type": "string", "minLength": 1},
+    "first_image": {
+      "type": "string",
+      "minLength": 1,
+      "description": "首帧图片（ComfyUI input 目录文件名）；串联时取上一段的尾帧"
+    },
+    "last_image": {
+      "type": "string",
+      "minLength": 1,
+      "description": "尾帧图片（ComfyUI input 目录文件名）；串联时作为下一段的首帧"
+    },
+    "width": {"type": "integer", "minimum": 256, "maximum": 2048, "default": 480},
+    "height": {"type": "integer", "minimum": 256, "maximum": 2048, "default": 864},
+    "duration": {"type": "number", "minimum": 1, "maximum": 12, "default": 8},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295, "default": 42},
+    "steps": {"type": "integer", "minimum": 1, "maximum": 50, "default": 8},
+    "lora_strength": {"type": "number", "minimum": 0, "maximum": 2, "default": 0.75}
+  },
+  "examples": [
+    {
+      "prompt": "同一镜头连续拍摄，两位古装女子从长街左侧入画，镜头缓慢右移跟随，结尾停在青石桥头定帧",
+      "first_image": "chain_k0.png",
+      "last_image": "chain_k1.png",
+      "width": 480,
+      "height": 864,
+      "duration": 8,
+      "steps": 8
+    }
+  ],
+  "x-comfyui": {
+    "mapping": {
+      "prompt": {"node": "133", "input": "prompt"},
+      "first_image": {"node": "114", "input": "image"},
+      "last_image": {"node": "115", "input": "image"},
+      "width": {"node": "133", "input": "width"},
+      "height": {"node": "133", "input": "height"},
+      "duration": {"node": "135", "input": "value"},
+      "seed": {"node": "131", "input": "noise_seed"},
+      "steps": {"node": "126", "input": "steps"},
+      "lora_strength": {"node": "142", "input": "strength_model"}
+    },
+    "outputs": {"node": "92"},
+    "limits": {"max_width": 2048, "max_height": 2048, "formats": ["MP4"]},
+    "dependencies": {
+      "models": [
+        "MiniMax\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "MiniMax\\minimax_h3_video_vae_fp16.safetensors",
+        "MiniMax\\minimax_h3_audio_vae_fp32.safetensors",
+        "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+      ],
+      "custom_nodes": []
+    }
+  }
+}

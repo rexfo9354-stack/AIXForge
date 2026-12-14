@@ -1,0 +1,10 @@
+Adding E:\comfyUI\ComfyUI\custom_nodes to sys.path
+Adding D:\Èí¼þ\AIUEBridge_SingleWorkstation\AIUEBridge\ComfyUI-master\custom_nodes to sys.path
+Could not find efficiency nodes
+Could not find comfyui_controlnet_aux nodes, AV_ControlNetPreprocessor will not work. Please install comfyui_controlnet_aux first
+Could not find AdvancedControlNet nodes
+Could not find AnimateDiff nodes
+Could not find IPAdapter nodes
+Error loading node module ÈËÁ³×Ô¶¯½ÃÕý: No module named 'dlib'
+Ê¹ÓÃmediapipe¾ÉAPI (v0.10.14)
+[92m[GoohaiTools][0m [93m95 nodes[0m loaded | [94mColorWidget enabled[0m

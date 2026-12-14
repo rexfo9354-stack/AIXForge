@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "required": ["prompt"],
+  "additionalProperties": false,
+  "properties": {
+    "prompt": {"type": "string"},
+    "negative_prompt": {"type": "string", "default": "blurry, low quality, watermark"},
+    "width": {"type": "integer", "minimum": 256, "maximum": 2048, "default": 1024},
+    "height": {"type": "integer", "minimum": 256, "maximum": 2048, "default": 1024},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295, "default": 42},
+    "steps": {"type": "integer", "minimum": 1, "maximum": 50, "default": 9},
+    "cfg": {"type": "number", "minimum": 1, "maximum": 10, "default": 1.0}
+  },
+  "examples": [
+    {
+      "prompt": "weathered stone floor texture, seamless, top-down",
+      "width": 1024,
+      "height": 1024,
+      "steps": 9
+    }
+  ],
+  "x-comfyui": {
+    "mapping": {
+      "prompt": {"node": "6", "input": "text"},
+      "negative_prompt": {"node": "7", "input": "text"},
+      "width": {"node": "5", "input": "width"},
+      "height": {"node": "5", "input": "height"},
+      "seed": {"node": "3", "input": "seed"},
+      "steps": {"node": "3", "input": "steps"},
+      "cfg": {"node": "3", "input": "cfg"}
+    },
+    "outputs": {"node": "9"},
+    "limits": {"max_width": 2048, "max_height": 2048, "formats": ["PNG"]},
+    "dependencies": {
+      "models": ["z_image_turbo_bf16.safetensors", "qwen_3_4b.safetensors", "ae.sft"],
+      "custom_nodes": []
+    }
+  }
+}
