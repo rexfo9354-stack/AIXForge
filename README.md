@@ -1,11 +1,11 @@
-# AIXForge · AIUEBridge 单工作站 AI 生产链路
+# AIXForge 单工作站 AI 生产链路
 
 > 把「自然语言 → 生成任务 → 资产入库 → Unreal 场景落地」串成一条在本机跑通的流水线。
 > 单工作站（Windows + 单 GPU），不依赖云服务，UE 侧 46 个工具全部走编辑器 API 真正执行。
 
 | 组件 | 端口 | 作用 |
 | --- | --- | --- |
-| AIUEBridge UE 插件 | `18765` | 执行层：蓝图 / Widget / Gameplay / 资产导入 |
+| AIXForge UE 插件 | `18765` | 执行层：蓝图 / Widget / Gameplay / 资产导入 |
 | mcp_server Web 控制台 | `8080` | 通信层：API、任务编排、资产库、Studio 页面 |
 | ComfyUI | `8188` | 生成层：图像 / 3D / 视频 / 音频工作流 |
 | Ollama | `11434` | 理解层：自然语言规划与工具调用 |
@@ -15,7 +15,7 @@
 
 ## 界面总览
 
-<a href="docs/assets/ui-overview.png"><img src="docs/assets/ui-overview.png" width="100%" alt="AIUEBridge Web 控制台界面总览：对话、资产中心、任务中心、工作流、监控"></a>
+<a href="docs/assets/ui-overview.png"><img src="docs/assets/ui-overview.png" width="100%" alt="AIXForge Web 控制台界面总览：对话、资产中心、任务中心、工作流、监控"></a>
 
 <sub>实际 Web 控制台界面（自上而下：AI 对话与工具执行、资产中心、任务中心、资产库与详情、项目浏览、ComfyUI 工作流编辑、任务详情、资源监控、运维与日志）。原图 2560×15574，点击查看大图。</sub>
 
@@ -82,7 +82,7 @@ flowchart TD
 | 编排层 | `agent.py`、`tasks/`、`plans/` | 工具循环、任务状态机、依赖调度、重试、恢复、报告 |
 | 适配层 | `adapters/{comfyui,unreal,blender}` | 协议封装、参数映射、进度跟踪、输出收集 |
 | 资产层 | `assets/`、`workflows/` | staging → 校验 → 版本化入库 → 审核 → 导入 UE |
-| 执行层 | `Plugins/AIUEBridge`（C++） | 46 个 UE Tool，主线程串行执行，`operation_id` 可轮询 |
+| 执行层 | `Plugins/AIXForge`（C++） | 46 个 UE Tool，主线程串行执行，`operation_id` 可轮询 |
 | 支撑层 | `storage/`、`security/`、`observability/` | SQLite 迁移、路径白名单、鉴权、日志与资源监控 |
 | 生成层 | `ComfyUI-master/` + `workflows/comfyui/` | 22 套工作流（JSON + JSON Schema），含自定义节点 |
 
@@ -95,7 +95,7 @@ flowchart TD
 - **同步兼容**：旧客户端仍可用同步返回，最长等待 120 秒；超时后返回 `UNKNOWN_OUTCOME` 并给出 `operation_id`。
 - **版本兼容**：`AIMCPBridge` 对 `FHttpRequestHandler` 做构造探测，兼容 UE 5.3–5.7。
 
-### 2.3 Python 服务层（`AIUEBridge/mcp_server`）
+### 2.3 Python 服务层（`AIXForge/mcp_server`）
 
 - **入口**：`web_app.py`（`python web_app.py [--host --port --reload]`），默认 `127.0.0.1:8080`。
 - **两套 API 并存**：
@@ -108,11 +108,11 @@ flowchart TD
 - **工作流注册**（`workflows/`）：JSON 工作流 + JSON Schema 双文件，登记校验和、依赖模型、默认参数、参数→节点映射，支持批量提交。
 - **存储**：SQLite + 12 个版本化迁移（`storage/migrations/0001…0012`），含任务、资产、账号、企业项目、纹理套装、剧集、UVPS 等表；备份模块用 SQLite 在线备份 API 打 zip。
 - **安全**：局域网共享令牌 / 引导管理员账号 / RuoYi 企业 JWT 三种身份来源；运维接口强制 loopback；路径经 `ensure_within` 白名单校验；Shell 默认关闭且需命令白名单。
-- **可观测**：结构化日志（`DATA_ROOT/logs/aiuebridge.log`，10 MB × 5 轮转）、`request_id` 贯穿、`/api/v1/system/resources` 采集 CPU / 内存 / 磁盘 / `nvidia-smi`。
+- **可观测**：结构化日志（`DATA_ROOT/logs/AIXForge.log`，10 MB × 5 轮转）、`request_id` 贯穿、`/api/v1/system/resources` 采集 CPU / 内存 / 磁盘 / `nvidia-smi`。
 
 ### 2.4 生成层（ComfyUI）
 
-- `ComfyUI-master/` 为源码副本，`custom_nodes/` 内含 `aiuebridge_editor`、`trellis2_multi_image`、`websocket_image_save`。
+- `ComfyUI-master/` 为源码副本，`custom_nodes/` 内含 `AIXForge_editor`、`trellis2_multi_image`、`websocket_image_save`。
 - `mcp_server/workflows/comfyui/` 提供 **22 套工作流**，覆盖：
   - 图像：`text2img_zimage`、`text2img_sdxl_realvis`、`text2img_base`、`flux1_dev`、`img2img_bg_replace(_multi)`
   - 纹理：`texture_seamless_v1`、`normal_map_v1`、`height_map_v1`、`roughness_map_v1`
@@ -177,7 +177,7 @@ flowchart TD
 > 路径要求：UE 的 C++ 编译不能在含中文的目录下进行（`cl.exe` 按 GBK 解析 `.rsp`，会报 `C1083`）。若仓库路径含中文，请建立 ASCII 目录联接后再构建：
 >
 > ```bat
-> mklink /J D:\AIUEBridgeBuild "D:\软件\AIUEBridge_SingleWorkstation\AIUEBridge"
+> mklink /J D:\AIXForgeBuild "D:\软件\AIXForge_SingleWorkstation\AIXForge"
 > ```
 
 ### 3.1 获取代码
@@ -187,7 +187,7 @@ git clone https://github.com/rexfo9354-stack/AIXForge.git
 cd AIXForge
 ```
 
-仓库**不含**资产库、数据库、模型权重与 three.js 副本（见第 5 节）。全新机器首次运行会自行创建空的 `Saved/AIUEBridgeData` 与数据库。
+仓库**不含**资产库、数据库、模型权重与 three.js 副本（见第 5 节）。全新机器首次运行会自行创建空的 `Saved/AIXForgeData` 与数据库。
 
 ### 3.2 启动 ComfyUI（生成能力）
 
@@ -195,7 +195,7 @@ cd AIXForge
 # 本机已部署 ComfyUI 时直接用其 python 启动
 cd ComfyUI-master
 python main.py --listen 127.0.0.1 --port 8188 ^
-    --output-directory ..\AIUEBridge\Saved\AIUEBridgeData\comfyui_output
+    --output-directory ..\AIXForge\Saved\AIXForgeData\comfyui_output
 ```
 
 - 权重放在 `ComfyUI-master/models/` 对应子目录；每套工作流需要哪些模型见 `mcp_server/workflows/comfyui/*.schema.json` 的 `x-comfyui.dependencies`。
@@ -213,7 +213,7 @@ ollama pull qwen2.5:7b     # 或其它支持 function calling 的模型
 ### 3.4 启动 Python 服务（编排 + Web 控制台）
 
 ```bash
-cd AIUEBridge/mcp_server
+cd AIXForge/mcp_server
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
@@ -236,30 +236,30 @@ python web_app.py           # 默认 http://127.0.0.1:8080
 
 **方式 A：使用自带测试工程**
 
-1. 双击 `AIUEBridge/AIUEBridgeTest.uproject`，提示生成 VS 工程 / 编译插件时选择 Yes。
+1. 双击 `AIXForge/AIXForgeTest.uproject`，提示生成 VS 工程 / 编译插件时选择 Yes。
 2. 或命令行构建（走 ASCII 路径）：
 
 ```bat
-"%UE_5.7%\Engine\Build\BatchFiles\Build.bat" AIUEBridgeTestEditor Win64 Development ^
-    -Project="D:\AIUEBridgeBuild\AIUEBridge\AIUEBridgeTest.uproject" -WaitMutex
+"%UE_5.7%\Engine\Build\BatchFiles\Build.bat" AIXForgeTestEditor Win64 Development ^
+    -Project="D:\AIXForgeBuild\AIXForge\AIXForgeTest.uproject" -WaitMutex
 ```
 
 **方式 B：装到已有工程**
 
 ```
-AIUEBridge/Plugins/AIUEBridge  →  YourProject/Plugins/AIUEBridge
+AIXForge/Plugins/AIXForge  →  YourProject/Plugins/AIXForge
 ```
 
-在工程 `.uproject` 中启用 `AIUEBridge`、`HTTPServer`、`EnhancedInput`、`GameplayTags` 后重新生成工程并编译。
+在工程 `.uproject` 中启用 `AIXForge`、`HTTPServer`、`EnhancedInput`、`GameplayTags` 后重新生成工程并编译。
 
 启动后 Output Log 应出现：
 
 ```
-LogAIUEBridge: AIUEBridge MCP server started on port 18765
-LogAIUEBridge: AIUEBridge execution layer initialized
+LogAIXForge: AIXForge MCP server started on port 18765
+LogAIXForge: AIXForge execution layer initialized
 ```
 
-> 端口在 `Config/DefaultAIUEBridge.ini` 的 `MCPPort`，必须与 `mcp_server/.env` 的 `UE_BRIDGE_URL` 一致（本仓库为 `18765`；`8765` 常被输入法占用）。
+> 端口在 `Config/DefaultAIXForge.ini` 的 `MCPPort`，必须与 `mcp_server/.env` 的 `UE_BRIDGE_URL` 一致（本仓库为 `18765`；`8765` 常被输入法占用）。
 
 ### 3.6 启动 Blender 桥（可选）
 
@@ -287,7 +287,7 @@ curl -X POST http://127.0.0.1:8080/api/v1/tasks ^
 ### 3.8 测试与备份
 
 ```bash
-cd AIUEBridge/mcp_server
+cd AIXForge/mcp_server
 python -m pytest -q                 # 35 个测试文件、275 个用例
 
 python -m storage.backup create     # 备份 SQLite + 资产 + 工作流
@@ -312,10 +312,10 @@ python -m storage.backup restore <zip>   # 需先停服务
 ## 4. 仓库目录结构
 
 ```
-AIUEBridge/
-├── Plugins/AIUEBridge/            UE 插件（C++，46 个 Tool、HTTP 服务、主线程队列）
+AIXForge/
+├── Plugins/AIXForge/            UE 插件（C++，46 个 Tool、HTTP 服务、主线程队列）
 ├── Source/                        测试工程模块与 Target 定义
-├── Config/                        DefaultAIUEBridge.ini（端口 18765）
+├── Config/                        DefaultAIXForge.ini（端口 18765）
 ├── Content/                       示例蓝图与输入资产
 ├── docs/                          架构 / 审计 / 实现 / 运维 / 测试 / UVPS 文档
 └── mcp_server/                    Python 编排层
@@ -335,7 +335,7 @@ AIUEBridge/
     └── static/                    Web 控制台与 Studio 页面
 
 ComfyUI-master/                    ComfyUI 源码与自定义节点
-AIUEBridge_Studio/                 Studio 文档与 three.js 说明
+AIXForge_Studio/                 Studio 文档与 three.js 说明
 kongwei_stills/                    验收静帧
 ```
 
@@ -347,8 +347,8 @@ kongwei_stills/                    验收静帧
 
 | 路径 | 体积 | 说明 |
 | --- | --- | --- |
-| `AIUEBridge/Saved/` | ≈7.4 GB | 资产库 `.glb`、`aiuebridge.db`、日志、ComfyUI 模型缓存 |
-| `AIUEBridge_Studio/three.js-r186/`、`three.js-r186.zip` | ≈900 MB | three.js 上游副本，按需获取 |
+| `AIXForge/Saved/` | ≈7.4 GB | 资产库 `.glb`、`AIXForge.db`、日志、ComfyUI 模型缓存 |
+| `AIXForge_Studio/three.js-r186/`、`three.js-r186.zip` | ≈900 MB | three.js 上游副本，按需获取 |
 | `ComfyUI-master/models/` | 数十 GB | `.safetensors` / `.ckpt` 等权重，清单见 `GITHUB_TOO_LARGE.txt` |
 | `blender-5.2.5/`、`_backup/`、`_shots/`、`_edge_tmp*/` | — | 本机安装包与临时目录 |
 | `mcp_server/.env` | — | 本机配置与令牌（模板见 `.env.example`） |
@@ -361,13 +361,13 @@ kongwei_stills/                    验收静帧
 
 | 文档 | 内容 |
 | --- | --- |
-| `AIUEBridge/README.md` | UE 插件主文档：Tool 明细、HTTP API、Cursor 代码生成 |
-| `AIUEBridge/mcp_server/README.md` | Python 层：配置项、Web GUI、MCP、CLI |
-| `AIUEBridge/PROJECT_ANALYSIS.md` | 早期代码级分析（工具数已增长，以 `/api/tools` 为准） |
-| `AIUEBridge/docs/design/02_SYSTEM_ARCHITECTURE.md` | 系统分层与调用约束 |
-| `AIUEBridge/docs/architecture/*` | 任务模型、资产模型、API 契约、ComfyUI、Unreal、Agent |
-| `AIUEBridge/docs/implementation/*` | 各阶段实施记录（含 UE 5.7、img23d 实验） |
-| `AIUEBridge/docs/operations/02_OPERATIONS.md` | 日志、备份、升级、回滚、资源基线 |
-| `AIUEBridge/docs/audit/*` | API / 工具 / 线程安全基线 |
-| `AIUEBridge/docs/uvps/*` | UVPS 剧本编排契约与校验 |
-| `AIUEBridge/docs/testing/*` | 验收与基线测试说明 |
+| `AIXForge/README.md` | UE 插件主文档：Tool 明细、HTTP API、Cursor 代码生成 |
+| `AIXForge/mcp_server/README.md` | Python 层：配置项、Web GUI、MCP、CLI |
+| `AIXForge/PROJECT_ANALYSIS.md` | 早期代码级分析（工具数已增长，以 `/api/tools` 为准） |
+| `AIXForge/docs/design/02_SYSTEM_ARCHITECTURE.md` | 系统分层与调用约束 |
+| `AIXForge/docs/architecture/*` | 任务模型、资产模型、API 契约、ComfyUI、Unreal、Agent |
+| `AIXForge/docs/implementation/*` | 各阶段实施记录（含 UE 5.7、img23d 实验） |
+| `AIXForge/docs/operations/02_OPERATIONS.md` | 日志、备份、升级、回滚、资源基线 |
+| `AIXForge/docs/audit/*` | API / 工具 / 线程安全基线 |
+| `AIXForge/docs/uvps/*` | UVPS 剧本编排契约与校验 |
+| `AIXForge/docs/testing/*` | 验收与基线测试说明 |
