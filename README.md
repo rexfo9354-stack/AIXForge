@@ -32,9 +32,9 @@ AIXForge（AI eXecution & Intelligence Forge）是跑在一台 Windows 工作站
 
 ## 端到端演示
 
-目标：`生成一张铜纹理并导入 UE`。Agent 依次完成 ComfyUI 生成、资产登记、UE 贴图导入、材质创建、资产保存与截图；右侧 Unreal Editor 内容浏览器中出现 `AIUEBridge_00027` 铜纹理资产。
+目标：`生成一张铁皮纹理并导入 UE`。Agent 依次完成 ComfyUI 生成、资产登记、UE 贴图导入、材质创建、资产保存与截图；右侧 Unreal Editor 内容浏览器中出现对应铁皮纹理资产。
 
-<a href="docs/assets/agent-copper-texture-to-ue.gif"><img src="docs/assets/agent-copper-texture-to-ue.gif" width="100%" alt="AIXForge：自然语言生成铜纹理并导入 Unreal Engine"></a>
+<a href="docs/assets/agent-texture-to-ue.gif"><img src="docs/assets/agent-texture-to-ue.gif" width="100%" alt="AIXForge：自然语言生成铁皮纹理并导入 Unreal Engine"></a>
 
 <sub>左侧 AIXForge 控制台执行链路，右侧 Unreal Engine 5 内容浏览器落地结果。</sub>
 
